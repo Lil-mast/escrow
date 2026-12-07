@@ -33,13 +33,13 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
         <div className="flex items-center justify-between px-2">
           <button
             type="button"
-            onClick={() => handleSelect('escrows')}
+            onClick={() => handleSelect('landing')}
             className="flex items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md"
           >
             <div className="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center font-headline text-title-md">
-              T
+              E
             </div>
-            <span className="font-title text-title-lg text-ink whitespace-nowrap">TrustVault</span>
+            <span className="font-title text-title-lg text-ink whitespace-nowrap">Escrow</span>
           </button>
           <button
             type="button"

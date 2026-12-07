@@ -14,7 +14,7 @@ export function formatKshCompact(amount: number): string {
   })}`;
 }
 
-export function downloadEscrowsCsv(escrows: EscrowVault[], filename = 'trustvault-escrows-report.csv') {
+export function downloadEscrowsCsv(escrows: EscrowVault[], filename = 'escrow-portfolio-report.csv') {
   const headers = ['Transaction ID', 'Title', 'Buyer', 'Creator', 'Amount (Ksh)', 'Fee (%)', 'Status', 'Delivery Info'];
   const rows = escrows.map((e) => [
     e.transactionCode,
@@ -47,7 +47,7 @@ export function downloadAuditTrailJson(escrow: EscrowVault) {
   };
   triggerDownload(
     JSON.stringify(payload, null, 2),
-    `trustvault-audit-${escrow.transactionCode.toLowerCase()}.json`,
+    `escrow-audit-${escrow.transactionCode.toLowerCase()}.json`,
     'application/json;charset=utf-8;'
   );
 }

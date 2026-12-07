@@ -57,7 +57,7 @@ interface TrustVaultContextValue {
 
 const TrustVaultContext = createContext<TrustVaultContextValue | null>(null);
 
-const STORAGE_KEY = 'trustvault_app_state_v1';
+const STORAGE_KEY = 'escrow_app_state_v1';
 
 interface PersistedState {
   activeScreen: ScreenId;
@@ -80,7 +80,7 @@ function loadInitialState(): PersistedState {
       const parsed = JSON.parse(raw) as Partial<PersistedState>;
       if (parsed && Array.isArray(parsed.escrows) && parsed.user) {
         return {
-          activeScreen: parsed.activeScreen || 'escrows',
+          activeScreen: parsed.activeScreen || 'landing',
           selectedEscrowId: parsed.selectedEscrowId || 'tv-8842',
           isAuthenticated: parsed.isAuthenticated ?? true,
           user: parsed.user,
@@ -99,7 +99,7 @@ function loadInitialState(): PersistedState {
   }
 
   return {
-    activeScreen: 'escrows',
+    activeScreen: 'landing',
     selectedEscrowId: 'tv-8842',
     isAuthenticated: true,
     user: INITIAL_USER,
@@ -156,7 +156,7 @@ export function TrustVaultProvider({ children }: { children: React.ReactNode }) 
         email: email.trim() || prev.user.email,
       },
     }));
-    showToast('Signed in to TrustVault', 'success');
+    showToast('Signed in to Escrow', 'success');
   };
 
   const signOut = () => {
@@ -222,7 +222,7 @@ export function TrustVaultProvider({ children }: { children: React.ReactNode }) 
               timeline: [
                 {
                   id: `rel-${Date.now()}`,
-                  actor: 'TrustVault released',
+                  actor: 'Escrow released',
                   description: `Ksh ${e.amount.toLocaleString('en-US', {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
@@ -241,7 +241,7 @@ export function TrustVaultProvider({ children }: { children: React.ReactNode }) 
         overviewActivity: [
           {
             id: `act-${Date.now()}`,
-            message: `TrustVault released Ksh ${target.amount.toLocaleString('en-US', {
+            message: `Escrow released Ksh ${target.amount.toLocaleString('en-US', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })} for ${target.title}`,
@@ -345,7 +345,7 @@ export function TrustVaultProvider({ children }: { children: React.ReactNode }) 
       timeline: [
         {
           id: `new-1-${Date.now()}`,
-          actor: 'TrustVault locked',
+          actor: 'Escrow locked',
           description: `Ksh ${subtotal.toLocaleString('en-US', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,

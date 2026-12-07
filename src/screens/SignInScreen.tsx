@@ -5,7 +5,7 @@ import { IMAGES } from '../data/seedData';
 import { formatKshCompact } from '../utils/format';
 
 export function SignInScreen() {
-  const { escrows, user, signIn, showToast } = useTrustVault();
+  const { escrows, user, signIn, navigate, showToast } = useTrustVault();
   const [email, setEmail] = useState(user.email || 'julian@vance-creative.com');
   const [password, setPassword] = useState('••••••••••••');
   const [isSignUp, setIsSignUp] = useState(false);
@@ -40,11 +40,24 @@ export function SignInScreen() {
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-background text-on-background font-body antialiased">
       {/* Left Value Proposition Panel */}
       <aside className="lg:col-span-6 bg-surface-2 border-b lg:border-b-0 lg:border-r border-line p-gutter-xl lg:p-14 flex flex-col justify-between gap-gutter-xl">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center font-headline text-title-md">
-            T
-          </div>
-          <span className="font-title text-title-lg text-ink">TrustVault</span>
+        <div className="flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => navigate('landing')}
+            className="flex items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md"
+          >
+            <div className="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center font-headline text-title-md">
+              E
+            </div>
+            <span className="font-title text-title-lg text-ink">Escrow</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('landing')}
+            className="font-label text-label-sm text-ink-2 hover:text-ink transition-colors"
+          >
+            ← Back to Home
+          </button>
         </div>
 
         <div className="flex flex-col gap-gutter-lg max-w-lg">
@@ -72,7 +85,7 @@ export function SignInScreen() {
           </h1>
 
           <p className="font-body text-body-lg text-ink-2 text-pretty">
-            TrustVault holds funds in encrypted escrow until both parties confirm delivery in real
+            Escrow holds funds in encrypted custody until both parties confirm delivery in real
             time, backed by our transparent 1% service fee added to the sale price.
           </p>
 
@@ -113,7 +126,7 @@ export function SignInScreen() {
         <div className="w-full max-w-md flex flex-col gap-gutter-xl">
           <header className="flex flex-col gap-gutter-xs">
             <h2 className="font-headline text-headline-lg text-ink">
-              {isSignUp ? 'Create TrustVault Account' : 'Access TrustVault'}
+              {isSignUp ? 'Create Escrow Account' : 'Access Escrow'}
             </h2>
             <p className="font-body text-body-md text-ink-2">
               Secure escrow for verified buyers and creators
@@ -187,7 +200,7 @@ export function SignInScreen() {
       <Modal
         open={resetOpen}
         onClose={() => setResetOpen(false)}
-        title="Reset TrustVault Password"
+        title="Reset Escrow Password"
       >
         <form onSubmit={handleResetSubmit} className="flex flex-col gap-gutter-md">
           <p className="font-body text-body-md text-ink-2">

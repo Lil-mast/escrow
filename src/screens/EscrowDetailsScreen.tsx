@@ -347,7 +347,7 @@ export function EscrowDetailsScreen({ onOpenMobileMenu }: EscrowDetailsScreenPro
       >
         <div className="flex flex-col gap-gutter-md">
           <p className="font-body text-body-md text-ink-2">
-            You are authorizing TrustVault to release{' '}
+            You are authorizing Escrow to release{' '}
             <strong className="text-ink tabular-nums">{formatKsh(escrow.amount)}</strong> from
             vault {escrow.transactionCode} to <strong className="text-ink">{escrow.creator}</strong>{' '}
             via {escrow.settlementRail}.

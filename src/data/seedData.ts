@@ -20,7 +20,7 @@ export const IMAGES = {
 export const INITIAL_USER: UserProfile = {
   name: 'Julian Vance',
   email: 'julian@vance-creative.com',
-  roleTitle: 'Verified Creator & TrustVault Member',
+  roleTitle: 'Verified Creator & Escrow Member',
   accountId: 'TV-99482-JV',
   avatar: IMAGES.avatarJulian,
   defaultCurrency: 'Ksh Settled via Encrypted Deposit',
@@ -76,7 +76,7 @@ export const INITIAL_ESCROWS: EscrowVault[] = [
       },
       {
         id: 't3',
-        actor: 'TrustVault locked',
+        actor: 'Escrow locked',
         description: 'Ksh 4,500 in encrypted deposit',
         timestamp: 'Dec 5, 2026',
         tone: 'success',
@@ -125,7 +125,7 @@ export const INITIAL_ESCROWS: EscrowVault[] = [
       },
       {
         id: 't2-2',
-        actor: 'TrustVault locked',
+        actor: 'Escrow locked',
         description: 'Ksh 2,750 in encrypted deposit',
         timestamp: 'Dec 4, 2026',
         tone: 'success',
@@ -167,7 +167,7 @@ export const INITIAL_ESCROWS: EscrowVault[] = [
       },
       {
         id: 't3-2',
-        actor: 'TrustVault locked',
+        actor: 'Escrow locked',
         description: 'Ksh 7,000 in encrypted deposit',
         timestamp: 'Dec 3, 2026',
         tone: 'success',
@@ -196,7 +196,7 @@ export const INITIAL_ESCROWS: EscrowVault[] = [
     timeline: [
       {
         id: 'tc1-1',
-        actor: 'TrustVault released',
+        actor: 'Escrow released',
         description: 'Ksh 3,200.00 to Chase Checking ••4821',
         timestamp: 'Dec 02, 2026',
         tone: 'success',
@@ -232,7 +232,7 @@ export const INITIAL_ESCROWS: EscrowVault[] = [
     timeline: [
       {
         id: 'tc2-1',
-        actor: 'TrustVault released',
+        actor: 'Escrow released',
         description: 'Ksh 1,850.00 to Chase Checking ••4821',
         timestamp: 'Nov 28, 2026',
         tone: 'success',
@@ -261,7 +261,7 @@ export const INITIAL_ESCROWS: EscrowVault[] = [
     timeline: [
       {
         id: 'tc3-1',
-        actor: 'TrustVault released',
+        actor: 'Escrow released',
         description: 'Ksh 2,400.00 to Verified Banking Partner',
         timestamp: 'Nov 20, 2026',
         tone: 'success',
@@ -499,7 +499,7 @@ export const INITIAL_OVERVIEW_ACTIVITY: ActivityLogItem[] = [
   },
   {
     id: 'act-3',
-    message: 'TrustVault released Ksh 3,200.00 to Chase Checking ••4821',
+    message: 'Escrow released Ksh 3,200.00 to Chase Checking ••4821',
     timestamp: '5d ago',
     escrowId: 'tv-8831',
   },
@@ -518,7 +518,7 @@ export const INITIAL_SECURITY_ACTIVITY: ActivityLogItem[] = [
   },
   {
     id: 'sec-3',
-    message: 'TrustVault System released funds to payout for Masterclass Video Assets',
+    message: 'Escrow System released funds to payout for Masterclass Video Assets',
     timestamp: '3d ago',
   },
   {

@@ -47,7 +47,7 @@ export function FundDepositScreen() {
       return;
     }
     if (!form.agreedToTerms) {
-      showToast('Please accept the TrustVault escrow terms to lock funds.', 'warning');
+      showToast('Please accept the Escrow terms to lock funds.', 'warning');
       return;
     }
     createDepositEscrow(form);
@@ -204,7 +204,7 @@ export function FundDepositScreen() {
                     className="mt-0.5 rounded border-line text-primary focus:ring-primary"
                   />
                   <span className="font-body text-body-sm text-ink">
-                    I agree to TrustVault escrow terms and release conditions
+                    I agree to Escrow terms and release conditions
                   </span>
                 </label>
               </div>
@@ -333,11 +333,11 @@ export function FundDepositScreen() {
       <Modal
         open={whitepaperOpen}
         onClose={() => setWhitepaperOpen(false)}
-        title="TrustVault Security Architecture"
+        title="Escrow Security Architecture"
       >
         <div className="flex flex-col gap-3">
           <p className="font-body text-body-md text-ink-2">
-            Every TrustVault Ksh deposit is isolated inside a dedicated cryptographic vault backed
+            Every Escrow Ksh deposit is isolated inside a dedicated cryptographic vault backed
             by regulated banking custody partners.
           </p>
           <ul className="flex flex-col gap-2 font-body text-body-sm text-ink">

@@ -383,7 +383,7 @@ export function EscrowsScreen({ onOpenMobileMenu }: EscrowsScreenProps) {
           )}
         </div>
         <p className="font-body text-body-sm text-ink-2">
-          All Ksh transactions protected by TrustVault 256-bit encryption
+          All Ksh transactions protected by Escrow 256-bit encryption
         </p>
       </section>
 

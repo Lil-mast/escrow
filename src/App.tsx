@@ -12,12 +12,22 @@ import { ActivityScreen } from './screens/ActivityScreen';
 import { EscrowDetailsScreen } from './screens/EscrowDetailsScreen';
 import { EscrowsScreen } from './screens/EscrowsScreen';
 import { FundDepositScreen } from './screens/FundDepositScreen';
+import { LandingScreen } from './screens/LandingScreen';
 import { OverviewScreen } from './screens/OverviewScreen';
 import { SignInScreen } from './screens/SignInScreen';
 
 function TrustVaultShell() {
   const { activeScreen, isAuthenticated } = useTrustVault();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  if (activeScreen === 'landing') {
+    return (
+      <>
+        <LandingScreen />
+        <Toast />
+      </>
+    );
+  }
 
   if (!isAuthenticated || activeScreen === 'sign-in') {
     return (

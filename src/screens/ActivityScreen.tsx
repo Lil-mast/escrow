@@ -44,7 +44,7 @@ export function ActivityScreen({ onOpenMobileMenu }: ActivityScreenProps) {
   }, [escrows, statusFilter, onlyMyEscrows, searchQuery]);
 
   const handleExportLog = () => {
-    downloadEscrowsCsv(activityRows, 'trustvault-activity-log.csv');
+    downloadEscrowsCsv(activityRows, 'escrow-activity-log.csv');
     showToast('Activity log CSV exported', 'info');
   };
 
@@ -56,7 +56,7 @@ export function ActivityScreen({ onOpenMobileMenu }: ActivityScreenProps) {
       <article className="rounded-lg bg-surface-2 border border-line p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
         <div className="flex flex-col gap-1">
           <span className="font-label text-label-sm text-ink-2">
-            Vault Protection Status · TrustVault Encrypted Deposit
+            Vault Protection Status · Escrow Encrypted Deposit
           </span>
           <h2 className="font-headline text-headline-md text-ink tabular-nums">
             {formatKshCompact(activeTotal)} active across {activeLocked.length} transactions

@@ -1,4 +1,5 @@
 export type ScreenId =
+  | 'landing'
   | 'escrows'
   | 'overview'
   | 'escrow-details'
