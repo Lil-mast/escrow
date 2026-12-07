@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — TrustVault</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="85a41db5aabd41a4===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#121316',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#F1F2F5',
+        'on-primary-soft': '#181A1C',
+        'secondary': '#5D5E61',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#AAABAE',
+        'background': '#FFFFFF',
+        'on-background': '#181A1C',
+        'surface': '#FFFFFF',
+        'on-surface': '#181A1C',
+        'surface-2': '#F3F5F7',
+        'on-surface-2': '#181A1C',
+        'ink': '#181A1C',
+        'ink-2': '#66686D',
+        'line': '#E2E4E7',
+        'inverse': '#1C1E20',
+        'on-inverse': '#FFFFFF',
+        'success': '#159A49',
+        'on-success': '#1F1F1F',
+        'success-soft': '#EAF7EF',
+        'on-success-soft': '#0F6B33',
+        'warning': '#C97D00',
+        'on-warning': '#282828',
+        'warning-soft': '#FFF5E5',
+        'on-warning-soft': '#7A4B00',
+        'danger': '#D32F34',
+        'on-danger': '#FFFFFF',
+        'danger-soft': '#FDECEC',
+        'on-danger-soft': '#9B1C20',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Figtree"', 'sans-serif'],
+        'headline': ['"Figtree"', 'sans-serif'],
+        'title': ['"Figtree"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Value Proposition Panel -->
+    <aside class="lg:col-span-6 bg-surface-2 border-r border-line p-gutter-xl lg:p-14 flex flex-col justify-between gap-gutter-xl">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center font-headline text-title-md">T</div>
+        <span data-design-text-token="title-lg" class="font-title text-title-lg text-ink">TrustVault</span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-lg max-w-lg">
+        <div class="rounded-xl overflow-hidden border border-line bg-surface">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBgIAsPR6Mfemf4KRZzhi94kNG-JnQhFXQpsKuz6AAHAO6WT4_Kiz19qsHpug3GN6fsUf7FZsUqZnzn8L83ivdsiX-qdtA4cf8voOzZadxzGENSE4PTdcwOmLQTqRHZ2O4Fbmi3Zsw3eTICDnG3_uzODGLRfGVDG8Y0bExgH4iXzRkok-tIkYkMBEap5tfy4uborXEQoW7ZveiSW7YoqQb6HvU6uP0R6kTRhrCn64oiA1TDP3PoyceuL2g" alt="Modern sunlit creative studio workspace" class="w-full h-56 object-cover" data-stitch-original-src="e8a7cc40bc20da43===../../images/auth_escrow_hero.jpg">
+        </div>
+
+        <div class="inline-flex items-center gap-2 self-start rounded-full bg-surface border border-line px-3 py-1">
+          <span class="material-symbols-outlined text-[16px] text-on-success-soft" aria-hidden="true">verified_user</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink">Bank-Grade Escrow Security</span>
+        </div>
+
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile lg:text-display-lg text-ink text-balance">
+          Transact with strangers securely, without fear of fraud.
+        </h1>
+
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-ink-2 text-pretty">
+          TrustVault holds funds in encrypted escrow until both parties confirm delivery in real time, backed by our transparent 1% service fee added to the sale price.
+        </p>
+
+        <ul class="flex flex-col gap-3 pt-2">
+          <li class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-full bg-success-soft text-on-success-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>
+            </span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-ink">Instant milestone release &amp; real-time tracking</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-full bg-success-soft text-on-success-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">shield</span>
+            </span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-ink">Zero chargeback risk for creators &amp; small business</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="flex items-center justify-between pt-gutter-md border-t border-line">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">256-bit encrypted Ksh deposit</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink tabular-nums">Ksh 14,250 active across 3 vaults</span>
+      </div>
+    </aside>
+
+    <!-- Right Auth Form Panel -->
+    <main class="lg:col-span-6 bg-background flex items-center justify-center p-gutter-xl lg:p-14">
+      <div class="w-full max-w-md flex flex-col gap-gutter-xl">
+        <header class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-ink">Access TrustVault</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-ink-2">Secure escrow for verified buyers and creators</p>
+        </header>
+
+        <form class="flex flex-col gap-gutter-lg" action="../escrows/Escrows.html" method="get">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-ink">Email address</span>
+            <input type="email" name="email" value="julian@vance-creative.com" placeholder="name@example.com" class="w-full rounded-md bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink placeholder:text-ink-2 focus:bg-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors duration-state-change">
+          </label>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label for="password-input" data-design-text-token="label-md" class="font-label text-label-md text-ink">Password</label>
+              <a href="#" data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2 hover:text-ink transition-colors duration-state-change">Forgot your password?</a>
+            </div>
+            <input id="password-input" type="password" name="password" value="••••••••••••" placeholder="••••••••" class="w-full rounded-md bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink placeholder:text-ink-2 focus:bg-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors duration-state-change">
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-primary text-on-primary px-gutter-lg py-3 transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign in</span>
+          </button>
+        </form>
+
+        <div class="pt-gutter-md border-t border-line flex items-center justify-between">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">New here?</span>
+          <a href="#" data-design-text-token="label-md" class="font-label text-label-md text-ink hover:underline">Create an account</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

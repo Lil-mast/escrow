@@ -1,0 +1,348 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activity — TrustVault</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="85a41db5aabd41a4===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#121316',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#F1F2F5',
+        'on-primary-soft': '#181A1C',
+        'secondary': '#5D5E61',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#AAABAE',
+        'background': '#FFFFFF',
+        'on-background': '#181A1C',
+        'surface': '#FFFFFF',
+        'on-surface': '#181A1C',
+        'surface-2': '#F3F5F7',
+        'on-surface-2': '#181A1C',
+        'ink': '#181A1C',
+        'ink-2': '#66686D',
+        'line': '#E2E4E7',
+        'inverse': '#1C1E20',
+        'on-inverse': '#FFFFFF',
+        'success': '#159A49',
+        'on-success': '#1F1F1F',
+        'success-soft': '#EAF7EF',
+        'on-success-soft': '#0F6B33',
+        'warning': '#C97D00',
+        'on-warning': '#282828',
+        'warning-soft': '#FFF5E5',
+        'on-warning-soft': '#7A4B00',
+        'danger': '#D32F34',
+        'on-danger': '#FFFFFF',
+        'danger-soft': '#FDECEC',
+        'on-danger-soft': '#9B1C20',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Figtree"', 'sans-serif'],
+        'headline': ['"Figtree"', 'sans-serif'],
+        'title': ['"Figtree"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen flex bg-background">
+    <!-- Persistent Sidebar Navigation -->
+    <aside class="w-64 shrink-0 border-r border-line bg-surface min-h-screen flex flex-col justify-between p-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="../escrows/Escrows.html" class="flex items-center gap-3 px-2">
+          <div class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center font-headline text-title-md">T</div>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-ink">TrustVault</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2 px-3">Navigate</span>
+          <a href="../escrows/Escrows.html" class="flex items-center gap-3 rounded-full text-ink-2 hover:text-ink hover:bg-primary-soft px-3.5 py-2.5 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Escrows</span>
+          </a>
+          <a href="../overview/Overview.html" class="flex items-center gap-3 rounded-full text-ink-2 hover:text-ink hover:bg-primary-soft px-3.5 py-2.5 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+          </a>
+          <a href="../activity/Activity.html" class="flex items-center gap-3 rounded-full bg-primary text-on-primary px-3.5 py-2.5 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Activity</span>
+          </a>
+          <a href="../account/Account.html" class="flex items-center gap-3 rounded-full text-ink-2 hover:text-ink hover:bg-primary-soft px-3.5 py-2.5 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Account</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-line flex items-center gap-3 px-2">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDwoXMcpYWDg6OoZiw8ozEn71C6Bd94edIXiwG_NVFnmQlbW9pUw6SpCYsNHNg843dycO83y2ZrfBMC7g5xNzwbyO5Op_oOFjxsxARSv7-cL8xqWz8kyh2oknDyxASwYr3b9NjQADQVemHBbmMLcsiyQYJzkj9oN99ollABOR2xKss6i0ymw0v30UuihZAmfUHujOAmlrMqWij9NSX457H31MBsp3hYul9PdtZaR-hqdo3jMwSA5A" alt="Julian Vance" class="w-9 h-9 rounded-full object-cover border border-line" data-stitch-original-src="306b80773891dd9b===../../images/avatar_julian.jpg">
+        <div class="flex flex-col min-w-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-ink">Julian Vance</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2">Signed in</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0">
+      <div class="max-w-5xl mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-section">
+        <!-- App Bar -->
+        <header class="flex items-center justify-between gap-gutter-md">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-ink">Activity</h1>
+          <div class="flex items-center gap-gutter-sm">
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-line text-ink hover:bg-surface-2 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]">search</span>
+            </button>
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Alerts" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-line text-ink hover:bg-surface-2 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]">notifications</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 1. Status Card -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface-2 border border-line p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2">Vault Protection Status · TrustVault Encrypted Deposit</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-ink tabular-nums">Ksh 14,250 active across 3 transactions</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-ink-2">Waiting on both parties for delivery confirmation</p>
+          </div>
+          <footer class="shrink-0">
+            <a href="../escrow-details/EscrowDetails.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-gutter-lg py-2.5 hover:bg-inverse transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Verify Delivery</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- 2. Search Bar & 3. Filter Chips -->
+        <section class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm flex-1 max-w-lg">
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center flex-1">
+              <span class="material-symbols-outlined text-[20px] text-ink-2 absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" placeholder="Search buyers, items, or deposits" class="w-full rounded-full bg-surface-2 border border-line pl-10 pr-4 py-2.5 text-body-md text-ink placeholder:text-ink-2 focus:bg-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors duration-state-change">
+            </label>
+            <button type="button" class="inline-flex items-center gap-1.5 rounded-full bg-surface border border-line px-4 py-2.5 hover:bg-surface-2 transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-ink">All Escrows</span>
+              <span class="rounded-full bg-primary-soft text-on-primary-soft px-2 py-0.5 text-label-sm font-label">1</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs flex-wrap" role="group" aria-label="Activity filters">
+            <button type="button" class="rounded-full bg-primary text-on-primary px-4 py-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md">All Active</span>
+            </button>
+            <button type="button" class="rounded-full bg-surface border border-line text-ink-2 hover:text-ink px-4 py-1.5 transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Locked</span>
+            </button>
+            <button type="button" class="rounded-full bg-surface border border-line text-ink-2 hover:text-ink px-4 py-1.5 transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Released</span>
+            </button>
+            <button type="button" class="rounded-full bg-surface border border-line text-ink-2 hover:text-ink px-4 py-1.5 transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Disputed</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 4. List (8 rows) -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ink">Active Escrow Portfolio</h2>
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center rounded-full bg-primary-soft text-on-primary-soft px-2.5 py-0.5 tabular-nums">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">3</span>
+              </span>
+            </div>
+            <button type="button" class="inline-flex items-center gap-1 rounded-full bg-primary-soft text-on-primary-soft px-4 py-2 hover:bg-line transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Export Log</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+
+          <div class="rounded-lg border border-line bg-surface divide-y divide-line overflow-hidden">
+            <a href="../escrow-details/EscrowDetails.html" class="flex items-center justify-between gap-gutter-md p-gutter-md hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBwaLOGg36kvsedI8lhIMVkebnTQf_hYw4g7Z4WJZ45NsIfnpB6THOTwYEaKCUnuqDAauYrc3SH4rhGCviIjTqggFRUNDf11xLr6h4nkxTmFvAR-B9Uy3JOSfX9BNjT9axnnHgIHGr-zuQrIJnAeQmT3TfmtZuMYGr-_OqCl-4SM5F3CnTqoHoteuCjvYD1269-PwP2lAaAUluAW9bIc24u2Tdisb8XdO-mo1GADyCXcgnYSGP_NALxWA" alt="Modular Synth Rig" class="w-10 h-10 rounded-md object-cover border border-line shrink-0" data-stitch-original-src="a6667fbcbdb520e7===../../images/thumb_synth_rig.jpg">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Modular Synth Rig</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2 tabular-nums">Buyer: Marcus Thorne · Ksh 4,200.00 · 1% fee · Dec 14 delivery</span>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-warning-soft text-on-warning-soft px-2.5 py-1 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Locked</span>
+              </span>
+            </a>
+
+            <a href="../escrow-details/EscrowDetails.html" class="flex items-center justify-between gap-gutter-md p-gutter-md hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC6q-bcwHp_-o8NFeWtsamP7DeHBjgfWmChdkKKY_mq4tfYN5O2bRaHlHYHd7c39t6b7gpZOgvgtt0vAeY5i7L_7ip_oDW6hbCJZnEFjX2s-PCekeuDEaA3of3O76--HkqrEtgnh94Gw28MI6R5cqm89kEpStXf3fnlQ6KUikijhY9Z-hIF2ob06pxIO4rv_uedm-ja6T2ZfC5b7YfxzlXErk60Df_BY3o-8Ms8oWAv-DNT6-EBfHJZLy_AijLnxg" alt="Brand Identity Package" class="w-10 h-10 rounded-md object-cover border border-line shrink-0" data-stitch-original-src="f93d6fad8551485f===../../images/escrow_brand_identity.jpg">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Brand Identity Package</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2 tabular-nums">Buyer: Elena Rostova · Ksh 6,800.00 · 1% fee · Dec 18 delivery</span>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-warning-soft text-on-warning-soft px-2.5 py-1 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Locked</span>
+              </span>
+            </a>
+
+            <a href="../escrow-details/EscrowDetails.html" class="flex items-center justify-between gap-gutter-md p-gutter-md hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCzr8UmA2y9AaM0ECPFNUCYJF-SfwdhGnhS8k5gdMUPr1K_ke3aZOVdOgjs1pgwTy6WpzG-um3OUWEzip55FffkJqkp-HrToief_ulLfHYIJ_aTk9fnXoA6roOx9Z71ALSrLkS8rJmsHhSVNOT0qcVwTJ0_jeEnexy9KNnVPHcv9aavCyRZpUSlozPo2DdlbXBP8YoBYuaIGwu0CAyW5OGM445RU_e0xqgXIu70gLbgfNIcBeJhs-BEWlO3CMBj" alt="Rare Vinyl Collection" class="w-10 h-10 rounded-md object-cover border border-line shrink-0" data-stitch-original-src="027a26939318228d===../../images/thumb_vinyl_mastering.jpg">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Rare Vinyl Collection</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2 tabular-nums">Buyer: Sarah Jenkins · Ksh 3,250.00 · 1% fee · Dec 21 delivery</span>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-warning-soft text-on-warning-soft px-2.5 py-1 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Locked</span>
+              </span>
+            </a>
+
+            <div class="flex items-center justify-between gap-gutter-md p-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAnN3xOEO8l28OB2ONDTc8VjZ6V0jfNSNPNCKobUMJ5HrIDicT9pAbY939J-ihvE8HrHnzDE81ixQgHv8uMNJcDjM_5AXBE6SyrVZiJOkFuhPEABFo8d8jLPBA0qlvXJXE2u04EqecdBElNk61dI-UOaoymYdGY2fCOXmvi0AV6Lt_tibCsvSewzel420Zox7YAFUhgYzZI31ukg6kEJ20y8VEPCFlawWsXegZYJl_g5F7baRLx-cmr" alt="Vintage Leica M3" class="w-10 h-10 rounded-md object-cover border border-line shrink-0" data-stitch-original-src="cd2585776d355806===../../images/thumb_leica_m3.jpg">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Vintage Leica M3</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2 tabular-nums">Buyer: David Chen · Ksh 2,400.00 · Settled via Ksh · Nov 30</span>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-success-soft text-on-success-soft px-2.5 py-1 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Released</span>
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md p-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-md bg-surface-2 border border-line text-ink-2 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lightbulb</span>
+                </div>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Custom Neon Signage</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2 tabular-nums">Buyer: Chloe Vance · Ksh 1,850.00 · Settled via Ksh · Nov 28</span>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-success-soft text-on-success-soft px-2.5 py-1 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Released</span>
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md p-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-md bg-surface-2 border border-line text-ink-2 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">music_note</span>
+                </div>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Acoustic Guitar Build</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2 tabular-nums">Buyer: Liam O&#39;Connor · Ksh 3,100.00 · Settled via Ksh · Nov 22</span>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-success-soft text-on-success-soft px-2.5 py-1 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Released</span>
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md p-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-md bg-surface-2 border border-line text-ink-2 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_camera</span>
+                </div>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Editorial Product Shoot</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2 tabular-nums">Buyer: Nora Sterling · Ksh 2,950.00 · Settled via Ksh · Nov 15</span>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-success-soft text-on-success-soft px-2.5 py-1 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Released</span>
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md p-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-md bg-surface-2 border border-line text-ink-2 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">web</span>
+                </div>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Webflow Marketing Site</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2 tabular-nums">Buyer: Kinetix Labs · Ksh 4,100.00 · Settled via Ksh · Nov 08</span>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-success-soft text-on-success-soft px-2.5 py-1 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Released</span>
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

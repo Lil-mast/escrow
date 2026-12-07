@@ -1,0 +1,6 @@
+{
+  "name": "TrustVault",
+  "description": "Encrypted escrow vault management, delivery verification, and milestone settlement platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

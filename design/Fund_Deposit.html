@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fund Deposit — TrustVault</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="85a41db5aabd41a4===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#121316',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#F1F2F5',
+        'on-primary-soft': '#181A1C',
+        'secondary': '#5D5E61',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#AAABAE',
+        'background': '#FFFFFF',
+        'on-background': '#181A1C',
+        'surface': '#FFFFFF',
+        'on-surface': '#181A1C',
+        'surface-2': '#F3F5F7',
+        'on-surface-2': '#181A1C',
+        'ink': '#181A1C',
+        'ink-2': '#66686D',
+        'line': '#E2E4E7',
+        'inverse': '#1C1E20',
+        'on-inverse': '#FFFFFF',
+        'success': '#159A49',
+        'on-success': '#1F1F1F',
+        'success-soft': '#EAF7EF',
+        'on-success-soft': '#0F6B33',
+        'warning': '#C97D00',
+        'on-warning': '#282828',
+        'warning-soft': '#FFF5E5',
+        'on-warning-soft': '#7A4B00',
+        'danger': '#D32F34',
+        'on-danger': '#FFFFFF',
+        'danger-soft': '#FDECEC',
+        'on-danger-soft': '#9B1C20',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Figtree"', 'sans-serif'],
+        'headline': ['"Figtree"', 'sans-serif'],
+        'title': ['"Figtree"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-2 text-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Modal Flow App Bar (close cross on left, no trailing controls) -->
+    <header class="bg-surface border-b border-line px-gutter-xl py-gutter-md">
+      <div class="max-w-5xl mx-auto flex items-center gap-gutter-md">
+        <a href="../escrows/Escrows.html" aria-label="Close Fund Deposit" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-2 border border-line text-ink hover:bg-primary-soft transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </a>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-ink">Fund Deposit</h1>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-gutter-xl py-gutter-xl">
+      <div class="max-w-5xl mx-auto flex flex-col gap-section">
+        <!-- 1. Banner (message only, non-dismissible) -->
+        <section role="region" aria-label="Escrow protection notice" class="rounded-lg bg-surface border border-line p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <span class="w-10 h-10 rounded-full bg-success-soft text-on-success-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield</span>
+            </span>
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-ink">Secure Escrow Protection</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-ink-2">Funds are held in encrypted deposit until both parties confirm delivery in real time.</p>
+            </div>
+          </div>
+          <a href="#" data-design-text-token="label-md" class="font-label text-label-md text-ink hover:underline shrink-0">Read Security Whitepaper</a>
+        </section>
+
+        <!-- 2. Form & 3. Order Summary -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <section class="lg:col-span-7 rounded-lg bg-surface border border-line p-gutter-lg flex flex-col gap-gutter-lg">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ink">Encrypted Deposit Details</h2>
+              <button type="button" data-design-text-token="label-md" class="font-label text-label-md text-ink-2 hover:text-ink transition-colors duration-state-change">Save Deposit Profile</button>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <label class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-ink">Buyer Full Name</span>
+                <input type="text" value="Julian Vance" class="w-full rounded-md bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink focus:bg-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">Must match verified identity</span>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-ink">Counterparty Creator ID</span>
+                <input type="text" value="creator_apex_studios" class="w-full rounded-md bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink focus:bg-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">The verified recipient</span>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-ink">Escrow Funding Source</span>
+                <select class="w-full rounded-md bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink focus:bg-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                  <option selected>•••• •••• •••• 4092 — Ksh settled via encrypted deposit</option>
+                  <option>Chase Bank Checking ••4821</option>
+                  <option>Coinbase USDC Vault (0x71C...88a4)</option>
+                </select>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">Ksh settled via encrypted deposit</span>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-ink">Delivery Confirmation Window</span>
+                <select class="w-full rounded-md bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink focus:bg-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                  <option selected>14 Days</option>
+                  <option>7 Days</option>
+                  <option>30 Days</option>
+                </select>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">Automatic release if no dispute is raised</span>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-ink">Transaction Notes</span>
+                <textarea rows="2" placeholder="Optional milestone details for the creator" class="w-full rounded-md bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink placeholder:text-ink-2 focus:bg-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"></textarea>
+              </label>
+
+              <label class="flex items-start gap-3 pt-1 cursor-pointer">
+                <input type="checkbox" checked class="mt-0.5 rounded border-line text-primary focus:ring-primary">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink">I agree to TrustVault escrow terms and release conditions</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- 3. Order Summary -->
+          <aside class="lg:col-span-5 rounded-lg bg-surface border border-line p-gutter-lg flex flex-col gap-gutter-lg">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ink">Order Summary</h2>
+
+            <div class="flex flex-col gap-gutter-md divide-y divide-line">
+              <div class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink">Custom Brand Identity Package</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">1 unit · Vector source files included</span>
+                </div>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink tabular-nums shrink-0">Ksh 3,500.00</span>
+              </div>
+
+              <div class="flex items-start justify-between gap-gutter-md pt-gutter-md">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink">Animated Social Media Kit</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">1 unit · 10 motion templates</span>
+                </div>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink tabular-nums shrink-0">Ksh 1,000.00</span>
+              </div>
+            </div>
+
+            <div class="border-t border-line pt-gutter-md flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-ink-2">Subtotal</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-ink tabular-nums">Ksh 4,500.00</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-ink-2">Standard service fee (1%)</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-ink tabular-nums">Ksh 45.00</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-ink-2">Encrypted Deposit Fee</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-ink tabular-nums">Ksh 0.00</span>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-sm border-t border-line">
+                <span data-design-text-token="title-lg" class="font-title text-title-lg text-ink">Total</span>
+                <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ink tabular-nums">Ksh 4,545.00</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 4. Action Bar (right-aligned in flow) -->
+        <section class="rounded-lg bg-surface border border-line p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[20px] text-ink" aria-hidden="true">lock</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-ink tabular-nums">Ksh 4,545.00</span>
+          </div>
+          <div class="flex items-center justify-end gap-gutter-sm flex-wrap">
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center rounded-full bg-surface text-ink border border-line px-gutter-lg py-2.5 hover:bg-surface-2 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Save Draft</span>
+            </button>
+            <a href="../escrows/Escrows.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-gutter-lg py-2.5 hover:bg-inverse transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">Lock Funds · Ksh 4,545.00</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>
