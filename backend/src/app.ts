@@ -1,8 +1,11 @@
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
-import helmet from 'helmet';
-import { pinoHttp } from 'pino-http';import { config } from './config.js';
+import helmet, { type HelmetOptions } from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { config } from './config.js';
 import { pool } from './db/pool.js';
 import { ApiError } from './lib/http.js';
 import { logger } from './lib/logger.js';
@@ -17,6 +20,32 @@ import { alertsRouter } from './modules/alerts/alerts.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { escrowsRouter } from './modules/escrows/escrows.routes.js';
 import { overviewRouter } from './modules/overview/overview.routes.js';
+
+const DEFAULT_STATIC_DIR = fileURLToPath(new URL('../../dist', import.meta.url));
+
+type ContentSecurityPolicyOptions = Exclude<
+  NonNullable<HelmetOptions['contentSecurityPolicy']>,
+  boolean
+>;
+
+function contentSecurityPolicy(): ContentSecurityPolicyOptions | false {
+  if (!config.serveStatic) return false;
+
+  return {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:', 'blob:'],
+      connectSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      frameAncestors: ["'none'"],
+      formAction: ["'self'"],
+    },
+  };
+}
 
 export function createApp(): express.Express {
   const app = express();
@@ -35,10 +64,16 @@ export function createApp(): express.Express {
     }),
   );
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: contentSecurityPolicy(),
+      crossOriginEmbedderPolicy: false,
+    }),
+  );
   app.use(
     cors({
       credentials: true,
+      exposedHeaders: ['set-auth-jwt', 'X-Request-Id'],
       origin(origin, callback) {
         if (!origin || config.corsOrigins.includes(origin)) {
           callback(null, true);
@@ -85,6 +120,26 @@ export function createApp(): express.Express {
   app.use('/api/activity', activityRouter);
   app.use('/api/account', accountRouter);
   app.use('/api/alerts', alertsRouter);
+
+  if (config.serveStatic) {
+    const staticDir = config.staticDir ?? DEFAULT_STATIC_DIR;
+    app.use(express.static(staticDir, { index: false, maxAge: '1h' }));
+
+    // SPA fallback. API paths keep their JSON 404 from notFound below.
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        next();
+        return;
+      }
+      if (req.path.startsWith('/api/')) {
+        next();
+        return;
+      }
+      res.sendFile(path.join(staticDir, 'index.html'), (error) => {
+        if (error) next(error);
+      });
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);

@@ -16,7 +16,10 @@
     "backend:lint": "pnpm --filter @escrow/backend lint",
     "backend:test": "pnpm --filter @escrow/backend test",
     "backend:db:migrate": "pnpm --filter @escrow/backend db:migrate",
-    "backend:db:seed": "pnpm --filter @escrow/backend db:seed"
+    "backend:db:seed": "pnpm --filter @escrow/backend db:seed",
+    "backend:db:seed:auth": "pnpm --filter @escrow/backend db:seed:auth",
+    "build:all": "pnpm build && pnpm backend:build",
+    "start": "pnpm --filter @escrow/backend start"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

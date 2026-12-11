@@ -1,7 +1,5 @@
 import { pool, withTransaction } from './pool.js';
-import { hashPassword } from '../lib/password.js';
-
-const DEMO_PASSWORD = 'EscrowDemo!2026';
+import { DEMO_PASSWORD } from './demo-users.js';
 
 interface SeedUser {
   email: string;
@@ -175,8 +173,6 @@ function daysBetween(fromDaysAgo: number, offsetDays: number): number {
 }
 
 async function main(): Promise<void> {
-  const passwordHash = await hashPassword(DEMO_PASSWORD);
-
   await withTransaction(async (client) => {
     const userIds = new Map<keyof typeof USERS, string>();
 
@@ -190,12 +186,11 @@ async function main(): Promise<void> {
       }
 
       const inserted = await client.query(
-        `INSERT INTO users (email, password_hash, name, role_title, account_id, avatar_url, trust_level)
-         VALUES (lower($1), $2, $3, $4, $5, $6, $7)
+        `INSERT INTO users (email, name, role_title, account_id, avatar_url, trust_level)
+         VALUES (lower($1), $2, $3, $4, $5, $6)
          RETURNING id`,
         [
           user.email,
-          passwordHash,
           user.name,
           user.roleTitle,
           user.accountId,

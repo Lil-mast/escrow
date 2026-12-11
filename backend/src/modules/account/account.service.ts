@@ -55,7 +55,7 @@ function mapPayoutMethod(row: Record<string, any>): PayoutMethod {
   };
 }
 
-export async function getAccount(userId: string, sessionId: string): Promise<AccountPayload> {
+export async function getAccount(userId: string): Promise<AccountPayload> {
   const [userResult, statsResult, payoutResult, counterpartyResult, securityResult] =
     await Promise.all([
       pool.query('SELECT * FROM users WHERE id = $1', [userId]),
@@ -86,10 +86,16 @@ export async function getAccount(userId: string, sessionId: string): Promise<Acc
         [userId],
       ),
       pool.query(
-        `SELECT id, user_agent, host(ip) AS ip, created_at, last_used_at, expires_at
-           FROM sessions
-          WHERE user_id = $1
-          ORDER BY created_at DESC
+        `SELECT s.id,
+                s."userAgent" AS user_agent,
+                s."ipAddress" AS ip,
+                s."createdAt" AS created_at,
+                s."updatedAt" AS last_used_at,
+                s."expiresAt" AS expires_at
+           FROM neon_auth.session s
+           JOIN users u ON u.auth_user_id = s."userId"
+          WHERE u.id = $1
+          ORDER BY s."createdAt" DESC
           LIMIT 20`,
         [userId],
       ),
@@ -123,14 +129,15 @@ export async function getAccount(userId: string, sessionId: string): Promise<Acc
       trustLevel: row.trust_level,
       escrowCount: Number(row.escrow_count),
     })),
-    securityActivity: securityResult.rows.map((row) => ({
+    securityActivity: securityResult.rows.map((row, index) => ({
       id: row.id,
       label: 'Signed in',
       detail: row.user_agent ?? 'Unknown device',
       ip: row.ip ?? null,
       createdAt: toIso(row.created_at),
       lastUsedAt: toIso(row.last_used_at),
-      current: row.id === sessionId,
+      // The JWT does not carry a session id; the newest session is current.
+      current: index === 0,
     })),
   };
 }
@@ -203,24 +210,29 @@ export async function deletePayoutMethod(userId: string, methodId: string): Prom
 
 export async function getSecurityActivity(
   userId: string,
-  sessionId: string,
 ): Promise<AccountPayload['securityActivity']> {
   const result = await pool.query(
-    `SELECT id, user_agent, host(ip) AS ip, created_at, last_used_at, expires_at
-       FROM sessions
-      WHERE user_id = $1
-      ORDER BY created_at DESC
+    `SELECT s.id,
+            s."userAgent" AS user_agent,
+            s."ipAddress" AS ip,
+            s."createdAt" AS created_at,
+            s."updatedAt" AS last_used_at,
+            s."expiresAt" AS expires_at
+       FROM neon_auth.session s
+       JOIN users u ON u.auth_user_id = s."userId"
+      WHERE u.id = $1
+      ORDER BY s."createdAt" DESC
       LIMIT 20`,
     [userId],
   );
 
-  return result.rows.map((row) => ({
+  return result.rows.map((row, index) => ({
     id: row.id,
     label: 'Signed in',
     detail: row.user_agent ?? 'Unknown device',
     ip: row.ip ?? null,
     createdAt: toIso(row.created_at),
     lastUsedAt: toIso(row.last_used_at),
-    current: row.id === sessionId,
+    current: index === 0,
   }));
 }

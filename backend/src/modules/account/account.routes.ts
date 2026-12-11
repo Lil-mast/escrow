@@ -35,7 +35,7 @@ export const accountRouter = Router();
 accountRouter.use(requireAuth);
 
 accountRouter.get('/', async (req, res) => {
-  const account = await getAccount(req.auth!.user.id, req.auth!.sessionId);
+  const account = await getAccount(req.auth!.user.id);
   sendData(res, account);
 });
 
@@ -74,6 +74,6 @@ accountRouter.delete(
 );
 
 accountRouter.get('/security-activity', async (req, res) => {
-  const activity = await getSecurityActivity(req.auth!.user.id, req.auth!.sessionId);
+  const activity = await getSecurityActivity(req.auth!.user.id);
   sendData(res, activity);
 });
