@@ -40,50 +40,28 @@ Non-goals for this phase:
 
 ## 2. System context
 
-```text
-┌────────────────────┐        HTTPS + cookies        ┌─────────────────────────┐
-│ React SPA          │ ────────────────────────────▶ │ Express API             │
-│ Vite :3000         │                               │ Node :4000              │
-└────────────────────┘                               │                         │
-                                                     │  middleware             │
-                                                     │  modules (routes)       │
-                                                     │  services               │
-                                                     │  pg Pool                │
-                                                     └────────────┬────────────┘
-                                                                  │ TLS
-                                                                  ▼
-                                                     ┌─────────────────────────┐
-                                                     │ Neon Lakebase Postgres  │
-                                                     │ pooled app connection   │
-                                                     │ direct migration conn   │
-                                                     └─────────────────────────┘
+```mermaid
+flowchart LR
+  SPA["React SPA<br/>Vite :3000"]
+  API["Express API<br/>Node :4000<br/>middleware, routes, services"]
+  DB[("Neon Lakebase Postgres<br/>pooled app connection<br/>direct migration connection")]
+  SPA -->|"HTTPS + session cookie"| API
+  API -->|"TLS"| DB
 ```
 
 The SPA and API are separate processes. In development they run on different ports, so CORS is enabled with credentials and an explicit origin allowlist. In production they can share a domain or sit behind a reverse proxy.
 
 ## 3. Layers
 
-```text
-HTTP
- │
- ▼
-app.ts
- ├─ global middleware
- ├─ /api/health
- └─ /api/*
-      │
-      ▼
-   modules/<area>/*.routes.ts
-      ├─ validate(...)
-      ├─ requireAuth
-      ├─ requireEscrowAccess
-      └─ handler
-            │
-            ▼
-         *.service.ts
-            ├─ SQL via db/pool.ts
-            ├─ password/session helpers
-            └─ domain rules
+```mermaid
+flowchart TD
+  HTTP["HTTP request"] --> APP["app.ts<br/>global middleware and route mounting"]
+  APP --> ROUTES["modules/*/*.routes.ts<br/>validate, requireAuth, handler"]
+  ROUTES --> SERVICES["*.service.ts<br/>transactions and domain rules"]
+  SERVICES --> POOL["db/pool.ts"]
+  POOL --> PG[("Neon Postgres")]
+  ROUTES -.-> LIB["lib/*<br/>password, session, errors"]
+  APP -.-> MW["middleware/*<br/>request id, auth, validation, errors"]
 ```
 
 | Layer | Responsibility | Must not |
@@ -97,23 +75,26 @@ app.ts
 
 ## 4. Request lifecycle
 
-```text
-1. requestId        assign req.id, echo X-Request-Id
-2. pino-http        log method, path, status, duration, request id
-3. helmet           security headers
-4. cors             allowlist + credentials
-5. json/urlencoded  body limit 100kb
-6. cookieParser     parse escrow_session
-7. trustedOrigin    reject unsafe methods from unapproved origins
-8. rateLimit        general limiter
-9. router
-   ├─ validate      Zod parse body/params/query
-   ├─ optionalAuth  attach user if a valid session exists
-   ├─ requireAuth   401 if not signed in
-   ├─ requireEscrow 404 unless the user is a buyer/creator
-   └─ handler       service -> JSON
-10. notFound        404 ApiError
-11. errorHandler    map to { error, requestId }, log, hide internals
+```mermaid
+sequenceDiagram
+  autonumber
+  participant C as Client
+  participant A as app.ts
+  participant M as Middleware
+  participant R as Route
+  participant S as Service
+  participant D as Postgres
+
+  C->>A: HTTP request
+  A->>M: requestId, pino-http, helmet, cors
+  M->>M: body parsers, cookie parser, trustedOrigin, rate limiter
+  M->>R: optionalAuth plus validated input
+  R->>S: service call
+  S->>D: parameterized SQL or transaction
+  D-->>S: rows
+  S-->>R: domain result
+  R-->>C: JSON response
+  Note over A,M: notFound and errorHandler run last
 ```
 
 The exact order matters: origin checks run before body parsing, rate limiting runs before handlers, and authentication runs only on routes that need it.
@@ -174,25 +155,26 @@ Migrations are forward-only. Corrections are new migration files. The runner is 
 
 ## 7. Authentication
 
-```text
-Register / Login
-  ├─ normalize email (trim + lowercase)
-  ├─ verify password with scrypt
-  ├─ create 32-byte random session token
-  ├─ store SHA-256(token) in sessions
-  ├─ set httpOnly cookie with the raw token
-  └─ return the public user shape
+```mermaid
+flowchart TD
+  subgraph Auth["Register or login"]
+    A1["Normalize email"] --> A2["Hash or verify password with scrypt"]
+    A2 --> A3["Create 32-byte random session token"]
+    A3 --> A4["Store SHA-256 token hash in sessions"]
+    A4 --> A5["Set httpOnly session cookie"]
+    A5 --> A6["Return public user"]
+  end
 
-Authenticated request
-  ├─ read cookie
-  ├─ hash token
-  ├─ SELECT session JOIN user WHERE token_hash = $1 AND expires_at > now()
-  ├─ attach req.auth = { user, sessionId }
-  └─ optionally touch last_used_at
+  subgraph Request["Authenticated request"]
+    B1["Read cookie"] --> B2["Hash token"]
+    B2 --> B3["SELECT session JOIN user<br/>where token hash matches and not expired"]
+    B3 --> B4["Attach req.auth"]
+    B4 --> B5["Optionally touch last_used_at"]
+  end
 
-Logout
-  ├─ delete the session row
-  └─ clear the cookie
+  subgraph Logout["Logout"]
+    C1["Delete session row"] --> C2["Clear cookie"]
+  end
 ```
 
 ### Password hashing
@@ -229,10 +211,13 @@ Logout
 
 The authorization model is membership-based.
 
-```text
-users ──< escrow_members >── escrows
-                  │
-                  └─ role: buyer | creator
+```mermaid
+flowchart LR
+  U["users"] -->|"1:N"| M["escrow_members"]
+  M -->|"N:1"| E["escrows"]
+  M --> R{"role"}
+  R -->|"buyer"| B["view, verify, release, dispute"]
+  R -->|"creator"| C["view, verify, dispute"]
 ```
 
 Rules:
@@ -249,6 +234,15 @@ Rules:
 `requireEscrowAccess` loads the escrow and the caller's membership in one query. It attaches `req.escrow` and `req.membership`, then returns 404 if no membership exists. A separate `requireEscrowRole('buyer')` guard protects release.
 
 State transitions are checked inside a transaction:
+
+```mermaid
+stateDiagram-v2
+  [*] --> locked: create and fund
+  locked --> completed: buyer releases
+  locked --> disputed: either party disputes
+  completed --> [*]
+  disputed --> [*]
+```
 
 - `locked -> completed` on release.
 - `locked -> disputed` on dispute.
@@ -331,17 +325,11 @@ The initial suite focuses on auth and the escrow lifecycle because those are the
 
 Recommended shape:
 
-```text
-Browser
-  │
-  ▼
-CDN / static host (Vite build)
-  │  /api/* proxy
-  ▼
-Express container / VM / PaaS
-  │  pooled TLS
-  ▼
-Neon Postgres
+```mermaid
+flowchart TD
+  B["Browser"] --> CDN["CDN or static host<br/>Vite build"]
+  CDN -->|"/api/* proxy"| API["Express container, VM, or PaaS"]
+  API -->|"pooled TLS"| DB[("Neon Postgres")]
 ```
 
 Checklist:

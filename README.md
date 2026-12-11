@@ -1,10 +1,10 @@
 # Escrow
 
-A front-end prototype for an encrypted escrow and milestone settlement platform. Buyers lock funds in a vault, creators submit milestone proof, and either party can verify delivery, release settlement, or freeze the transaction in a dispute.
+A full-stack escrow and milestone settlement platform. Buyers lock funds in a vault, creators submit milestone proof, and either party can verify delivery, release settlement, or freeze the transaction in a dispute.
 
-The interface is built as a single-page React application with a warm, editorial design system. All data is local to the browser, so the project runs without a backend, database, or API keys.
+The interface is a single-page React application with a warm, editorial design system. The API lives in `backend/`, an Express service backed by Neon Postgres. The React app is still local-first and uses `localStorage`; wiring it to the API is the next step.
 
-> **Status:** Demo / prototype. Authentication, payments, encryption, and settlement are simulated in the UI. Do not use this app to move real money. See [ARCHITECTURE.md](./ARCHITECTURE.md#security-and-production-readiness) for details.
+> **Status:** Working MVP. The backend is implemented, migrated, seeded, and tested. The front end still uses demo data, and money movement, KYC, and settlement rails remain simulated. Do not use this app to move real money. See [ARCHITECTURE.md](./ARCHITECTURE.md) and [backend/README.md](./backend/README.md).
 
 ---
 
@@ -23,6 +23,7 @@ The interface is built as a single-page React application with a warm, editorial
 - **Local persistence** of all state through `localStorage`.
 - **Responsive layout** with a desktop sidebar and mobile slide-over navigation.
 - **Reduced-motion support** and visible focus styles.
+- **Backend API** with session authentication, membership authorization, escrow lifecycle endpoints, account and payout methods, activity, alerts, CSV and audit exports, SQL migrations, and demo seed data.
 
 ## Screens
 
@@ -44,11 +45,32 @@ Navigation is state-based rather than URL-based. The current screen is stored in
 - **React 19** with TypeScript
 - **Vite 8** for development and production builds
 - **Tailwind CSS v4** with a custom `@theme` design token layer
+- **Express 5** with TypeScript ESM in `backend/`
+- **Neon Postgres** through `pg`, with SQL migrations and seed data
+- **Zod**, **Pino**, **Helmet**, **CORS**, and **express-rate-limit**
+- **scrypt** password hashing and database-backed session cookies
+- **Vitest** and **Supertest** for backend tests
 - **Material Symbols Outlined** and **Figtree** via Google Fonts
-- **ESLint-free TypeScript checking** via `tsc --noEmit`
-- **pnpm 12** for dependency management, with a committed lockfile
+- **pnpm 12** workspace with a committed lockfile
 
-No router, global state library, component library, or backend framework is used. A few scaffold dependencies (`@google/genai`, `express`, `dotenv`, `motion`, `lucide-react`) are present in `package.json` but are not imported by the application.
+The client still uses an in-memory screen router and `localStorage`. The backend is a separate pnpm workspace package and does not assume a specific front-end router.
+
+```mermaid
+flowchart LR
+  subgraph Client["Browser"]
+    SPA["React SPA<br/>Vite :3000<br/>localStorage state"]
+  end
+  subgraph Server["backend/"]
+    API["Express API<br/>Node :4000"]
+    AUTH["auth and middleware"]
+    MOD["escrows, activity, account, alerts"]
+  end
+  DB[("Neon Postgres")]
+  SPA -.->|"API client not wired yet"| API
+  API --> AUTH
+  API --> MOD
+  MOD --> DB
+```
 
 ## Getting started
 
@@ -75,17 +97,19 @@ This uses the committed `pnpm-lock.yaml`. Build scripts are explicitly allowlist
 
 ### Environment variables
 
-The app does not require any environment variables or API keys. It includes `.env.example` with an unused `APP_URL` placeholder from the original scaffold:
+The React app does not read environment variables. The backend requires `backend/.env` with `DATABASE_URL` (pooled Neon connection string) and optionally `DATABASE_URL_UNPOOLED` for migrations. Start from `backend/.env.example`:
 
 ```bash
-cp .env.example .env
+cp backend/.env.example backend/.env
 ```
+
+The root `.env.example` still contains an unused `APP_URL` placeholder from the original scaffold:
 
 | Variable | Purpose | Used at runtime |
 | --- | --- | --- |
 | `APP_URL` | Placeholder for the hosted app URL | No |
 
-`.env` files are ignored by git. The current application does not read `APP_URL`, so you can run the project without creating a `.env` file.
+`.env` files are ignored by git. Never commit real database credentials or a password pepper.
 
 ### Run locally
 
@@ -94,6 +118,23 @@ pnpm dev
 ```
 
 Vite serves the app on [http://localhost:3000](http://localhost:3000) and listens on all network interfaces.
+
+### Run the backend
+
+```bash
+pnpm backend:db:migrate
+pnpm backend:db:seed
+pnpm backend:dev
+```
+
+The API listens on [http://localhost:4000](http://localhost:4000). Demo login after seeding:
+
+```text
+julian@vance-creative.com
+EscrowDemo!2026
+```
+
+The API and the React app run as separate processes. The client does not call the API yet.
 
 ### Production build
 
@@ -120,12 +161,20 @@ This runs the TypeScript compiler in no-emit mode.
 | `build` | `vite build` | Build the production bundle into `dist/` |
 | `preview` | `vite preview` | Preview the production build |
 | `clean` | `rm -rf dist server.js` | Remove build artifacts |
-| `lint` | `tsc --noEmit` | Type-check the project |
+| `lint` | `tsc --noEmit` | Type-check the front end |
+| `backend:dev` | `pnpm --filter @escrow/backend dev` | Start the API with file watching |
+| `backend:build` | `pnpm --filter @escrow/backend build` | Compile the backend |
+| `backend:start` | `pnpm --filter @escrow/backend start` | Run the compiled API |
+| `backend:lint` | `pnpm --filter @escrow/backend lint` | Type-check the backend |
+| `backend:test` | `pnpm --filter @escrow/backend test` | Run backend tests |
+| `backend:db:migrate` | `pnpm --filter @escrow/backend db:migrate` | Apply pending SQL migrations |
+| `backend:db:seed` | `pnpm --filter @escrow/backend db:seed` | Insert demo data if missing |
 
 ## Project structure
 
 ```text
 escrow/
+├── backend/                 # Express API, migrations, seed, tests, and backend docs
 ├── design/                  # Original HTML design references and prompt
 ├── src/
 │   ├── assets/images/       # Local imagery used by the UI
@@ -162,6 +211,8 @@ That includes the current screen, selected vault, auth flag, user profile, escro
 
 To return to the demo seed data, clear that key in your browser's developer tools and reload. The seed data itself lives in `src/data/seedData.ts`.
 
+The backend is the intended source of truth once the client is wired to it. Until then, `localStorage` remains authoritative for the React app, and the API can be exercised independently with the demo account.
+
 ## Data model
 
 Core types are defined in `src/types.ts`:
@@ -194,6 +245,12 @@ The Vite config includes a build-only plugin that copies `src/assets` into `dist
 ## Documentation
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) - application architecture, state flow, data model, and extension guide.
+- [backend/README.md](./backend/README.md) - backend setup, scripts, environment, and security notes.
+- [backend/ARCHITECTURE.md](./backend/ARCHITECTURE.md) - backend layers, request lifecycle, auth, and authorization.
+- [backend/API.md](./backend/API.md) - endpoint contracts and error model.
+- [backend/DATABASE.md](./backend/DATABASE.md) - schema, indexes, state machines, and migrations.
+- [backend/IMPLEMENTATION.md](./backend/IMPLEMENTATION.md) - what was built and why.
+- [backend/VERIFICATION.md](./backend/VERIFICATION.md) - commands, test results, and smoke-test evidence.
 - [LICENSE](./LICENSE) - MIT license.
 
 ## License

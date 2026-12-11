@@ -6,16 +6,26 @@ const booleanString = z
   .optional()
   .transform((value) => (value === undefined ? undefined : value === 'true' || value === '1'));
 
+const urlString = z.string().url();
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   DATABASE_URL_UNPOOLED: z.string().optional(),
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
-  SESSION_TTL_DAYS: z.coerce.number().int().positive().default(7),
-  COOKIE_NAME: z.string().min(1).default('escrow_session'),
-  COOKIE_SECURE: booleanString,
-  PASSWORD_PEPPER: z.string().default(''),
+
+  // Neon Auth (Managed Better Auth). The base URL ends with /<database>/auth.
+  NEON_AUTH_BASE_URL: urlString,
+  NEON_AUTH_JWKS_URL: urlString.optional(),
+  NEON_AUTH_ISSUER: urlString.optional(),
+  NEON_AUTH_AUDIENCE: urlString.optional(),
+  AUTH_PROXY_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
+
+  // Serve the built SPA from Express. Enabled by default in production.
+  SERVE_STATIC: booleanString,
+  STATIC_DIR: z.string().optional(),
+
   TRUST_PROXY: booleanString,
   LOG_LEVEL: z.string().default('info'),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900_000),
@@ -35,6 +45,9 @@ if (!parsed.success) {
 
 const env = parsed.data;
 
+// Better Auth signs JWTs with the auth service origin as both issuer and audience.
+const authOrigin = new URL(env.NEON_AUTH_BASE_URL).origin;
+
 export const config = Object.freeze({
   nodeEnv: env.NODE_ENV,
   isProduction: env.NODE_ENV === 'production',
@@ -45,12 +58,17 @@ export const config = Object.freeze({
   corsOrigins: env.CORS_ORIGIN.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
-  sessionTtlDays: env.SESSION_TTL_DAYS,
-  cookie: {
-    name: env.COOKIE_NAME,
-    secure: env.COOKIE_SECURE ?? env.NODE_ENV === 'production',
+  neonAuth: {
+    baseUrl: env.NEON_AUTH_BASE_URL.replace(/\/+$/, ''),
+    jwksUrl:
+      env.NEON_AUTH_JWKS_URL ??
+      `${env.NEON_AUTH_BASE_URL.replace(/\/+$/, '')}/.well-known/jwks.json`,
+    issuer: env.NEON_AUTH_ISSUER ?? authOrigin,
+    audience: env.NEON_AUTH_AUDIENCE ?? authOrigin,
+    proxyTimeoutMs: env.AUTH_PROXY_TIMEOUT_MS,
   },
-  passwordPepper: env.PASSWORD_PEPPER,
+  serveStatic: env.SERVE_STATIC ?? env.NODE_ENV === 'production',
+  staticDir: env.STATIC_DIR,
   trustProxy: env.TRUST_PROXY ?? false,
   logLevel: env.LOG_LEVEL,
   rateLimit: {

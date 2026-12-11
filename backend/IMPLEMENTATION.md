@@ -30,6 +30,17 @@ The project moved from a front-end-only React app (localStorage data) to a full-
 | Tests | Vitest + Supertest |
 | Package manager | pnpm 12 workspace |
 
+### System map
+
+```mermaid
+flowchart LR
+  SPA["React SPA<br/>Vite :3000"] -->|"fetch + session cookie"| API["Express API<br/>@escrow/backend :4000"]
+  API --> MW["middleware<br/>auth, validation, rate limits"]
+  API --> MOD["modules<br/>auth, escrows, activity, account"]
+  MOD --> LIB["lib<br/>password, session, CSV, serializers"]
+  MOD --> DB[("Neon Postgres")]
+```
+
 ## 3. Files added
 
 ### Backend service
@@ -71,10 +82,10 @@ backend/src/
 
 ### Tests and tooling
 
-- `backend/tests/lib.test.ts` — password, session, CSV, pagination.
-- `backend/tests/api.test.ts` — 401/404 shapes, request IDs, CORS, trusted origin.
-- `backend/tests/setup-env.ts` — test environment defaults.
-- `backend/vitest.config.ts` — test config.
+- `backend/tests/lib.test.ts`: password, session, CSV, pagination.
+- `backend/tests/api.test.ts`: 401/404 shapes, request IDs, CORS, trusted origin.
+- `backend/tests/setup-env.ts`: test environment defaults.
+- `backend/vitest.config.ts`: test config.
 - `backend/package.json`, `backend/tsconfig.json`, `backend/.env.example`.
 - `pnpm-workspace.yaml` now includes `backend`.
 - Root `package.json` now exposes the `backend:*` scripts.
@@ -136,17 +147,17 @@ Every response uses `{ "data": ... }`; collections add `pagination`; errors use 
 
 ## 7. Middleware pipeline
 
-1. `requestId` — assigns/echoes `X-Request-Id`.
-2. `pino-http` — structured access logs (health check excluded).
-3. `helmet` — security headers.
-4. `cors` — credentialed allowlist from `CORS_ORIGIN`.
-5. `express.json` / `urlencoded` — 100 kb body cap.
-6. `cookie-parser` — reads the session cookie.
-7. `trustedOrigin` — rejects unsafe methods from unapproved browser origins.
-8. `generalLimiter` — per-IP cap.
-9. `optionalAuth` — loads the session user when present.
-10. Routers — `validate`, `requireAuth`, escrow access/role guards.
-11. `notFound` + `errorHandler` — uniform error shape, Postgres code mapping, internals hidden in production.
+1. `requestId`: assigns/echoes `X-Request-Id`.
+2. `pino-http`: structured access logs (health check excluded).
+3. `helmet`: security headers.
+4. `cors`: credentialed allowlist from `CORS_ORIGIN`.
+5. `express.json` / `urlencoded`: 100 kb body cap.
+6. `cookie-parser`: reads the session cookie.
+7. `trustedOrigin`: rejects unsafe methods from unapproved browser origins.
+8. `generalLimiter`: per-IP cap.
+9. `optionalAuth`: loads the session user when present.
+10. Routers: `validate`, `requireAuth`, escrow access/role guards.
+11. `notFound` + `errorHandler`: uniform error shape, Postgres code mapping, internals hidden in production.
 
 ## 8. Configuration
 

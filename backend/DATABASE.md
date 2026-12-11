@@ -33,24 +33,21 @@ Pooled connections are PgBouncer transaction-mode. Avoid session state (`SET`, `
 
 ## Entity relationship
 
-```text
-users
-  │ 1
-  ├──< sessions
-  ├──< payout_methods
-  ├──< activity_log
-  ├──< alerts
-  ├──< escrow_members >── escrows
-  │                           │ 1
-  │                           ├──< milestones
-  │                           └──< escrow_events
-  │
-  └──< escrow_events (actor)
-
-escrows
-  ├── creator_id ─────────────▶ users.id
-  ├── buyer_id ───────────────▶ users.id (nullable)
-  └── buyer_name               display fallback when no buyer account exists
+```mermaid
+erDiagram
+  users ||--o{ sessions : owns
+  users ||--o{ payout_methods : has
+  users ||--o{ activity_log : receives
+  users ||--o{ alerts : receives
+  users ||--o{ escrow_members : joins
+  users ||--o{ escrows : creates
+  users ||--o{ escrows : buys
+  users ||--o{ escrow_events : acts
+  escrows ||--o{ escrow_members : includes
+  escrows ||--o{ milestones : contains
+  escrows ||--o{ escrow_events : records
+  escrows ||--o{ activity_log : groups
+  escrows ||--o{ alerts : references
 ```
 
 `escrow_members` is the authorization boundary. `creator_id`/`buyer_id` are convenience columns for display and lookups; access checks use membership.
@@ -251,22 +248,13 @@ Notes:
 
 ### Escrow
 
-```text
-            create
-              │
-              ▼
-          ┌────────┐
-          │ locked │
-          └───┬────┘
-              │
-      ┌───────┴────────┐
-      │                │
- release            dispute
-      │                │
-      ▼                ▼
-┌───────────┐   ┌───────────┐
-│ completed │   │ disputed  │
-└───────────┘   └───────────┘
+```mermaid
+stateDiagram-v2
+  [*] --> locked: create and fund
+  locked --> completed: release by buyer
+  locked --> disputed: dispute by either party
+  completed --> [*]
+  disputed --> [*]
 ```
 
 - Release requires the `buyer` role and `confirmation === "RELEASE"`.
@@ -277,8 +265,13 @@ Notes:
 
 ### Milestone
 
-```text
-pending -> submitted -> verified -> released
+```mermaid
+stateDiagram-v2
+  [*] --> pending
+  pending --> submitted
+  submitted --> verified
+  verified --> released
+  released --> [*]
 ```
 
 The MVP records verification at the escrow level and updates milestones best-effort. A later iteration should release individual milestones and tie settlement amounts to them.
@@ -287,14 +280,18 @@ The MVP records verification at the escrow level and updates milestones best-eff
 
 Every state-changing escrow action uses:
 
-```text
-BEGIN
-  SELECT ... FROM escrows WHERE id = $1 FOR UPDATE
-  verify membership and current status
-  UPDATE escrows ...
-  INSERT INTO escrow_events ...
-  INSERT INTO activity_log ...
-COMMIT
+```mermaid
+sequenceDiagram
+  participant S as Service
+  participant D as Postgres
+
+  S->>D: BEGIN
+  S->>D: SELECT escrow WHERE id = $1 FOR UPDATE
+  S->>D: Verify membership and current status
+  S->>D: UPDATE escrows
+  S->>D: INSERT escrow_events
+  S->>D: INSERT activity_log
+  S->>D: COMMIT
 ```
 
 This prevents two concurrent release/dispute requests from both succeeding. On error, the client rolls back and the error handler maps the failure.

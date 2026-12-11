@@ -63,6 +63,26 @@ Seed-derived totals verified:
 
 A temporary escrow was created and driven through the full flow, then deleted.
 
+```mermaid
+sequenceDiagram
+  participant C as Creator (Julian)
+  participant B as Buyer (Marcus)
+  participant A as Express API
+  participant D as Neon Postgres
+
+  C->>A: POST /api/escrows
+  A->>D: INSERT escrow, members, milestones, events
+  A-->>C: 201 created
+  C->>A: POST /verify-delivery
+  A->>D: UPDATE milestone and progress, INSERT event
+  A-->>C: 200 verified
+  C->>A: POST /release
+  A-->>C: 403 FORBIDDEN (buyer only)
+  B->>A: POST /release
+  A->>D: UPDATE escrow completed, milestones released
+  A-->>B: 200 completed
+```
+
 | Step | Result |
 | --- | --- |
 | `POST /api/escrows` as creator | `201`, code `TV-4889`, amount `12,345` cents, fee `123` cents, `membership.role = creator` |
@@ -94,9 +114,9 @@ This confirms the membership checks, role guard, transaction-safe state transiti
 
 ## 6. Not yet verified
 
-- Browser front-end calling the API (`credentials: 'include'`) — the React app still uses localStorage.
+- Browser front-end calling the API (`credentials: 'include'`), since the React app still uses localStorage.
 - Production TLS/cookie behavior behind a reverse proxy.
-- Distributed rate limiting, email flows, MFA, and real settlement — all out of scope for this phase.
+- Distributed rate limiting, email flows, MFA, and real settlement are all out of scope for this phase.
 - Load and concurrency testing beyond the row-lock design.
 
 ## 7. Reproduce

@@ -32,6 +32,13 @@ This service replaces the browser-only data layer with real authentication, auth
 | Testing | Vitest + Supertest |
 | Package manager | pnpm 12 workspace |
 
+```mermaid
+flowchart LR
+  SPA["React SPA<br/>Vite :3000"] -->|"HTTPS + session cookie"| API["Express API<br/>Node :4000"]
+  API --> ROUTES["routes and services"]
+  ROUTES --> DB[("Neon Postgres")]
+```
+
 ## Directory layout
 
 ```text

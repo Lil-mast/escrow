@@ -2,7 +2,8 @@ import type { EscrowStatus, MembershipRole, PublicUser } from './serializers.js'
 
 export interface AuthContext {
   user: PublicUser;
-  sessionId: string;
+  /** Neon Auth owns sessions; the API does not keep a local session id. */
+  sessionId: string | null;
   expiresAt: string;
 }
 

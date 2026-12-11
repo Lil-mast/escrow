@@ -1,43 +1,26 @@
 import type { RequestHandler } from 'express';
-import { config } from '../config.js';
 import { pool } from '../db/pool.js';
 import { ApiError } from '../lib/http.js';
-import { mapUserRow } from '../lib/serializers.js';
-import { clearSessionCookie, hashSessionToken } from '../lib/session.js';
+import { extractBearerToken, getTokenVerifier } from '../lib/neon-auth.js';
+import { resolveLocalUser } from '../modules/auth/identity.service.js';
 
-export const optionalAuth: RequestHandler = async (req, res, next) => {
-  const token = req.cookies?.[config.cookie.name];
-  if (typeof token !== 'string' || token.length === 0) {
+export const optionalAuth: RequestHandler = async (req, _res, next) => {
+  const token = extractBearerToken(req.header('authorization'));
+  if (!token) {
     next();
     return;
   }
 
-  const result = await pool.query(
-    `SELECT s.id AS session_id, s.expires_at, u.*
-       FROM sessions s
-       JOIN users u ON u.id = s.user_id
-      WHERE s.token_hash = $1
-        AND s.expires_at > now()`,
-    [hashSessionToken(token)],
-  );
+  // A presented token that fails verification is an error, not an anonymous
+  // request. Silently downgrading would hide expired sessions and bad clients.
+  const claims = await getTokenVerifier().verify(token);
+  const user = await resolveLocalUser(claims);
 
-  if (result.rowCount === 0) {
-    clearSessionCookie(res);
-    next();
-    return;
-  }
-
-  const row = result.rows[0]!;
   req.auth = {
-    sessionId: row.session_id,
-    expiresAt: new Date(row.expires_at).toISOString(),
-    user: mapUserRow(row),
+    sessionId: null,
+    expiresAt: claims.expiresAt.toISOString(),
+    user,
   };
-
-  // Best-effort activity timestamp; never block the request on it.
-  void pool
-    .query('UPDATE sessions SET last_used_at = now() WHERE id = $1', [row.session_id])
-    .catch(() => undefined);
 
   next();
 };

@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes how the Escrow application is structured, how state moves through it, and where to extend it. It reflects the code as it exists today: a client-only React single-page app with local persistence.
+This document describes how the Escrow application is structured, how state moves through it, and where to extend it. It reflects the React client as it exists today: a single-page app with local persistence. The repository also contains an Express API in `backend/`; see [backend/ARCHITECTURE.md](./backend/ARCHITECTURE.md). The client is not wired to the API yet.
 
 - [1. Goals and scope](#1-goals-and-scope)
 - [2. Technology choices](#2-technology-choices)
@@ -30,12 +30,14 @@ The app demonstrates an escrow product experience:
 3. Delivery is verified, then funds are released, or a dispute freezes the vault.
 4. Every action appends to a timeline and activity ledger that can be exported.
 
-The implementation is intentionally front-end only:
+The React client is intentionally local-first:
 
-- No server, database, or network calls are made by the application.
-- Authentication is a boolean flag plus an email field.
+- The client makes no API calls yet.
+- Client authentication is a boolean flag plus an email field.
 - Payments, encryption, and settlement are represented by UI state and copy.
-- All data is seeded in the bundle and persisted in `localStorage`.
+- All client data is seeded in the bundle and persisted in `localStorage`.
+
+The backend in `backend/` adds real sessions, Postgres persistence, and server-side authorization. The client is not wired to it yet.
 
 The architecture keeps that boundary sharp: screens are presentational, the context owns mutations, and utilities handle formatting and file exports.
 
@@ -55,35 +57,23 @@ The architecture keeps that boundary sharp: screens are presentational, the cont
 | Routing | In-memory `ScreenId` | No URL router |
 | Exports | Blob + object URLs | CSV and JSON downloads |
 
-There is no state library, CSS-in-JS runtime, router, or server framework. Unused scaffold dependencies remain in `package.json` but are not imported anywhere in `src/`.
+There is no state library, CSS-in-JS runtime, or URL router in the client. The backend is a separate Express service.
 
 ## 3. System context
 
-```text
-┌──────────────────────────────────────────────────────────────┐
-│ Browser                                                      │
-│                                                              │
-│  index.html                                                  │
-│    ├─ Google Fonts (Figtree, Material Symbols)               │
-│    └─ #root ──> src/main.tsx                                 │
-│                     │                                        │
-│                     ▼                                        │
-│              <App />                                         │
-│                     │                                        │
-│              TrustVaultProvider                              │
-│                ├─ useState(PersistedState)                   │
-│                ├─ localStorage  escrow_app_state_v1          │
-│                └─ actions (navigate, verify, release, ...)   │
-│                     │                                        │
-│                     ▼                                        │
-│              TrustVaultShell                                 │
-│                ├─ Landing / SignIn / FundDeposit              │
-│                └─ Sidebar + screen + Toast                   │
-│                                                              │
-└──────────────────────────────────────────────────────────────┘
-
-No external API, database, or payment provider is contacted.
+```mermaid
+flowchart TD
+  HTML["index.html<br/>Google Fonts and #root"] --> MAIN["src/main.tsx"]
+  MAIN --> APP["App component"]
+  APP --> PROVIDER["TrustVaultProvider<br/>useState(PersistedState)"]
+  PROVIDER --> LS[("localStorage<br/>escrow_app_state_v1")]
+  PROVIDER --> ACTIONS["actions: navigate, verify, release, dispute"]
+  APP --> SHELL["TrustVaultShell"]
+  SHELL --> PUBLIC["Landing / SignIn / FundDeposit"]
+  SHELL --> PRIVATE["Sidebar + screen + Toast"]
 ```
+
+The React client does not contact the Express API yet. All reads and writes stay in the browser.
 
 ## 4. Application layers
 
@@ -117,15 +107,12 @@ src/
 
 Dependency direction is one-way:
 
-```text
-screens / components
-        │
-        ▼
-context (TrustVaultProvider)
-        │
-        ├──> data/seedData
-        ├──> types
-        └──> (screens also use) utils/format
+```mermaid
+flowchart TD
+  S["screens / components"] --> C["context (TrustVaultProvider)"]
+  C --> D["data/seedData"]
+  C --> T["types"]
+  S --> F["utils/format"]
 ```
 
 Screens never mutate state directly. They call actions from `useTrustVault()`, and the provider produces a new state object.
@@ -148,11 +135,12 @@ type ScreenId =
 
 `App.tsx` selects a layout in this order:
 
-```text
-activeScreen === 'landing'          -> LandingScreen + Toast
-!isAuthenticated || 'sign-in'       -> SignInScreen + Toast
-activeScreen === 'fund-deposit'     -> FundDepositScreen + Toast
-otherwise                           -> Sidebar + main screen + Toast
+```mermaid
+flowchart TD
+  A{"activeScreen"} -->|"landing"| L["LandingScreen + Toast"]
+  A -->|"sign-in or unauthenticated"| S["SignInScreen + Toast"]
+  A -->|"fund-deposit"| F["FundDepositScreen + Toast"]
+  A -->|"escrows, overview, escrow-details, activity, account"| M["Sidebar + main screen + Toast"]
 ```
 
 The in-app screens (`escrows`, `overview`, `escrow-details`, `activity`, `account`) share the sidebar layout and receive an `onOpenMobileMenu` callback. `escrow-details` also depends on `selectedEscrowId` from context.
@@ -242,50 +230,90 @@ const {
 
 Defined in `src/types.ts`:
 
-```text
-EscrowVault
-├─ identity: id, transactionCode, title, detailTitle, initials
-├─ media: thumbnail, heroImage, iconName
-├─ parties: buyer, creator
-├─ money: amount, feePercent, depositType
-├─ lifecycle: status, subStatusLabel, progressPercent, milestonesCount
-├─ terms: deliveryLabel, inspectionWindow, settlementRail, notes
-├─ activity projection: showInActivity, activityTitle, activityBuyer,
-│   activityAmount, activityDelivery, activityThumb
-└─ timeline: TimelineEvent[]
+```mermaid
+classDiagram
+  class EscrowVault {
+    id
+    transactionCode
+    title
+    detailTitle
+    buyer
+    creator
+    amount
+    feePercent
+    depositType
+    status
+    subStatusLabel
+    progressPercent
+    milestonesCount
+    deliveryLabel
+    inspectionWindow
+    settlementRail
+    notes
+  }
+  class TimelineEvent {
+    id
+    actor
+    description
+    timestamp
+    tone
+  }
+  class UserProfile {
+    name
+    email
+    roleTitle
+    accountId
+    avatar
+    defaultCurrency
+    feeModel
+    twoFactor
+    trustLevel
+    vaultRef
+    disputeRate
+    avgRelease
+    rating
+  }
+  class DepositDraft {
+    buyerName
+    creatorId
+    fundingSource
+    deliveryWindow
+    notes
+    agreedToTerms
+  }
+  class PayoutMethod {
+    id
+    name
+    badgeLabel
+    details
+    statusLabel
+    iconName
+  }
+  class Counterparty {
+    id
+    initials
+    name
+    badgeLabel
+    details
+    statusLabel
+  }
+  class ActivityLogItem {
+    id
+    message
+    timestamp
+    escrowId
+  }
+  class AlertItem {
+    id
+    title
+    description
+    time
+    unread
+    targetScreen
+    escrowId
+  }
 
-TimelineEvent
-├─ id, actor, description, timestamp
-└─ tone: primary | success | warning | danger | tertiary
-
-UserProfile
-├─ name, email, roleTitle, accountId, avatar
-├─ defaultCurrency, feeModel, twoFactor, trustLevel
-└─ vaultRef, disputeRate, avgRelease, rating
-
-DepositDraft
-├─ buyerName, creatorId, fundingSource, deliveryWindow
-├─ notes, agreedToTerms
-└─ items[] { id, title, subtitle, amount }
-
-PayoutMethod
-├─ id, name, badgeLabel, badgeTone
-├─ details, statusLabel, statusTone
-└─ iconName
-
-Counterparty
-├─ id, initials, name, badgeLabel, badgeTone
-├─ details, statusLabel
-
-ActivityLogItem
-├─ id, message, timestamp
-└─ escrowId?
-
-AlertItem
-├─ id, title, description, time, unread
-└─ targetScreen?, escrowId?
-
-EscrowStatus = 'Locked' | 'Completed' | 'Disputed'
+  EscrowVault --> "0..*" TimelineEvent
 ```
 
 The duplicated `activity*` fields on `EscrowVault` are a display projection used by the Activity screen so seeded rows can show different titles and buyers than the vault list. New deposits copy their real values into those fields.
@@ -308,62 +336,67 @@ The duplicated `activity*` fields on `EscrowVault` are a display projection used
 
 ### Create and fund a vault
 
-```text
-FundDepositScreen
-  └─ user edits local `form` (copy of depositDraft)
-      └─ handleLockFunds()
-          ├─ validates buyerName, creatorId, subtotal > 0, terms accepted
-          └─ createDepositEscrow(form)
-              ├─ subtotal = sum(items.amount)
-              ├─ newId/newCode generated: tv-8850..tv-8989 / TV-8850..TV-8989
-              ├─ settlementRail inferred from funding source
-              ├─ new EscrowVault with two timeline events
-              ├─ prepends vault, selects it, routes to 'escrows'
-              ├─ prepends overview activity
-              └─ showToast("Ksh ... locked in vault TV-...")
+```mermaid
+flowchart TD
+  F["FundDepositScreen"] --> E["Edit local form copy"]
+  E --> H["handleLockFunds()"]
+  H --> V["Validate buyer, creator, subtotal, and terms"]
+  V --> C["createDepositEscrow(form)"]
+  C --> T["Compute subtotal from items"]
+  C --> ID["Generate new ID and transaction code"]
+  C --> R["Infer settlement rail from funding source"]
+  C --> VAULT["Build EscrowVault with timeline events"]
+  VAULT --> P["Prepend vault, select it, route to escrows"]
+  VAULT --> ACT["Prepend overview activity"]
+  VAULT --> TOAST["Show lock confirmation toast"]
 ```
 
 Note: `createDepositEscrow` generates a random 3-digit code between 8850 and 8989, so collisions are possible in a long-lived session. A real backend would allocate IDs atomically.
 
 ### Verify delivery
 
-```text
-EscrowDetailsScreen -> verifyDelivery(id)
-  ├─ progressPercent = min(100, progress + 15)
-  ├─ prepend timeline event (success tone)
-  ├─ prepend overview activity entry
-  └─ toast: "Delivery verification recorded in audit trail"
+```mermaid
+flowchart LR
+  S["EscrowDetailsScreen"] --> A["verifyDelivery(id)"]
+  A --> P["progress = min(100, progress + 15)"]
+  A --> T["Prepend success timeline event"]
+  A --> O["Prepend overview activity"]
+  A --> N["Show confirmation toast"]
 ```
 
 ### Release funds
 
-```text
-EscrowDetailsScreen -> confirm release modal -> releaseFunds(id)
-  ├─ status = 'Completed', subStatus = 'Settled'
-  ├─ progressPercent = 100
-  ├─ deliveryLabel = "Released Just now"
-  ├─ prepend settlement timeline event
-  └─ prepend overview activity entry
+```mermaid
+flowchart LR
+  S["EscrowDetailsScreen"] --> M["Confirm release modal"]
+  M --> R["releaseFunds(id)"]
+  R --> ST["status = Completed, substatus = Settled"]
+  R --> P["progressPercent = 100"]
+  R --> L["deliveryLabel = Released just now"]
+  R --> T["Prepend settlement timeline event"]
+  R --> A["Prepend overview activity"]
 ```
 
 ### Raise a dispute
 
-```text
-EscrowDetailsScreen -> dispute modal -> raiseDispute(id, reason)
-  ├─ status = 'Disputed', subStatus = 'Under Review'
-  ├─ prepend danger timeline event with reason or default text
-  ├─ prepend overview activity entry
-  └─ toast: "Dispute filed - escrow funds remain frozen in vault"
+```mermaid
+flowchart LR
+  S["EscrowDetailsScreen"] --> M["Dispute modal"]
+  M --> R["raiseDispute(id, reason)"]
+  R --> ST["status = Disputed, substatus = Under Review"]
+  R --> T["Prepend danger timeline event with reason"]
+  R --> A["Prepend overview activity"]
+  R --> N["Toast: funds remain frozen"]
 ```
 
 ### Export
 
-```text
-Activity / Escrows -> downloadEscrowsCsv(rows)
-  └─ builds header + escaped CSV -> Blob -> temporary <a download> -> click
-
-Escrow details -> downloadAuditTrailJson(escrow)
-  └─ serializes summary + fee + timeline -> Blob -> download
+```mermaid
+flowchart LR
+  A["Activity or Escrows"] --> C["downloadEscrowsCsv(rows)"]
+  C --> CSV["Build escaped CSV, Blob, temporary download link"]
+  D["Escrow details"] --> J["downloadAuditTrailJson(escrow)"]
+  J --> JSON["Serialize summary, fee, and timeline into a Blob"]
 ```
 
 Both exports run entirely in the browser and revoke their object URLs after download.
@@ -448,30 +481,40 @@ Known gaps for future work:
 
 ## 13. Security and production readiness
 
-This project is a UI prototype, not a payment system.
+This React client is still a UI prototype, and the backend is a working MVP. Neither one should custody real funds.
 
-What is **not** implemented:
+Implemented in `backend/`:
 
-- Real authentication, sessions, password hashing, or OAuth.
-- Real encryption. "256-bit" and "encrypted Ksh" are product copy.
+- scrypt password hashing, revocable database-backed sessions, and httpOnly cookies.
+- Server-side Zod validation and membership-based authorization.
+- Rate limiting, Helmet headers, and trusted-origin checks.
+- Parameterized SQL, transactional state transitions, and an event log.
+- Forward-only migrations and idempotent seed data.
+
+Still not implemented anywhere:
+
 - Real custody, bank rails, USDC transfers, or payment webhooks.
-- Server-side validation or authorization.
-- Tamper-evident audit logs.
-- Rate limiting, fraud checks, KYC/AML, or dispute arbitration.
-- CSRF/XSS hardening beyond React's default escaping.
-- Secure secrets handling. No API keys are used, and `.env*` files are ignored by git except `.env.example`.
+- KYC/AML, fraud checks, or dispute arbitration.
+- Email verification, password reset, or MFA.
+- Tamper-evident or hash-chained audit logs.
+- Production TLS termination, secret management, and distributed rate limiting.
 
-Because all state is in `localStorage`, any user can edit balances, statuses, and timelines with browser tools. Treat every value as untrusted demo data.
+Because all client state is in `localStorage`, any user can edit balances, statuses, and timelines with browser tools. Treat every client value as untrusted demo data. The backend stores its own data in Postgres and must be the source of truth once the client is wired to it.
 
-To productionize, the mutation surface in `TrustVaultContext` is the natural boundary to replace with API calls. Recommended direction:
+To productionize, the mutation surface in `TrustVaultContext` is the natural boundary to replace with API calls. The API already provides auth, Postgres persistence, and audit events; the remaining work is client-side integration and a real settlement provider.
 
-```text
-UI action -> context action -> API client -> backend
-                                  ├─ auth + session
-                                  ├─ escrow ledger (Postgres)
-                                  ├─ payment/custody provider
-                                  ├─ immutable event log
-                                  └─ file storage for deliverables
+Target request path:
+
+```mermaid
+flowchart LR
+  UI["UI action"] --> CTX["Context action"]
+  CTX --> CLIENT["API client"]
+  CLIENT --> BE["Backend"]
+  BE --> AUTH["auth and session"]
+  BE --> LEDGER["escrow ledger (Postgres)"]
+  BE --> PAY["payment and custody provider"]
+  BE --> LOG["immutable event log"]
+  BE --> FILES["file storage for deliverables"]
 ```
 
 Money movement and status transitions must be authorized and validated server-side, with idempotency keys and an append-only audit trail.
