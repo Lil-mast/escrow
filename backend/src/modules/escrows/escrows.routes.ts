@@ -92,7 +92,7 @@ escrowsRouter.get(
         { header: 'Creator', value: (row) => row.creatorName },
         { header: 'Amount', value: (row) => formatCents(row.amountCents) },
         { header: 'Currency', value: (row) => row.currency },
-        { header: 'Price', value: (row) => `${row.feeBps / 100}%` },
+        { header: 'Fee', value: (row) => `${row.feeBps / 100}%` },
         { header: 'Status', value: (row) => row.status },
         { header: 'Deposit', value: (row) => row.depositType },
         { header: 'Inspection Window (days)', value: (row) => row.inspectionWindowDays },

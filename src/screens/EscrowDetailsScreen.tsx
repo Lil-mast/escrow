@@ -189,7 +189,7 @@ export function EscrowDetailsScreen({ onOpenMobileMenu }: EscrowDetailsScreenPro
           <ol className="rounded-lg border border-line bg-surface p-gutter-lg flex flex-col gap-gutter-lg">
             {escrow.timeline.length === 0 ? (
               <li className="font-body text-body-md text-ink-2">
-                Settled transaction — cryptographic signature archived.
+                Settled transaction, cryptographic signature archived.
               </li>
             ) : (
               escrow.timeline.map((evt) => (

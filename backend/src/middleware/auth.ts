@@ -53,7 +53,8 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const requireEscrowAccess: RequestHandler = async (req, _res, next) => {
-  const escrowId = req.params.id;
+  const rawId = req.params.id;
+  const escrowId = Array.isArray(rawId) ? rawId[0] : rawId;
   if (!escrowId || !UUID_RE.test(escrowId)) {
     next(new ApiError(404, 'NOT_FOUND', 'Escrow not found'));
     return;

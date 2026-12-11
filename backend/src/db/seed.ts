@@ -215,8 +215,8 @@ async function main(): Promise<void> {
       if (existing.rowCount && existing.rowCount > 0) continue;
 
       const buyerId = userIds.get(seed.buyer)!;
-      const buyerName = USERS[seed.buyer].name;
-      const creatorName = USERS.julian.name;
+      const buyerName = USERS[seed.buyer]!.name;
+      const creatorName = USERS.julian!.name;
 
       const escrow = await client.query(
         `INSERT INTO escrows (
@@ -364,7 +364,7 @@ async function main(): Promise<void> {
   });
 
   console.log('seed complete');
-  console.log(`demo login: ${USERS.julian.email} / ${DEMO_PASSWORD}`);
+  console.log(`demo login: ${USERS.julian!.email} / ${DEMO_PASSWORD}`);
 }
 
 main()

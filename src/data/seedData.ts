@@ -531,7 +531,7 @@ export const INITIAL_SECURITY_ACTIVITY: ActivityLogItem[] = [
 export const INITIAL_DEPOSIT_DRAFT: DepositDraft = {
   buyerName: 'Julian Vance',
   creatorId: 'creator_apex_studios',
-  fundingSource: '•••• •••• •••• 4092 — Ksh settled via encrypted deposit',
+  fundingSource: '•••• •••• •••• 4092, Ksh settled via encrypted deposit',
   deliveryWindow: '14 Days',
   notes: '',
   agreedToTerms: true,

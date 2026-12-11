@@ -213,7 +213,7 @@ export function LandingScreen() {
       return;
     }
     setContactSubmitted(true);
-    showToast('Inquiry received — our escrow desk will reply shortly.', 'success');
+    showToast('Inquiry received, our escrow desk will reply shortly.', 'success');
   };
 
   return (

@@ -292,7 +292,7 @@ export function TrustVaultProvider({ children }: { children: React.ReactNode }) 
         ],
       };
     });
-    showToast('Dispute filed — escrow funds remain frozen in vault', 'warning');
+    showToast('Dispute filed, escrow funds remain frozen in vault', 'warning');
   };
 
   const saveDepositDraft = (draft: DepositDraft) => {

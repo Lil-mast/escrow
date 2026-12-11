@@ -154,8 +154,8 @@ export function FundDepositScreen() {
                     onChange={(e) => setForm((p) => ({ ...p, fundingSource: e.target.value }))}
                     className="w-full rounded-md bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink focus:bg-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                   >
-                    <option value="•••• •••• •••• 4092 — Ksh settled via encrypted deposit">
-                      •••• •••• •••• 4092 — Ksh settled via encrypted deposit
+                    <option value="•••• •••• •••• 4092, Ksh settled via encrypted deposit">
+                      •••• •••• •••• 4092, Ksh settled via encrypted deposit
                     </option>
                     <option value="Chase Bank Checking ••4821">Chase Bank Checking ••4821</option>
                     <option value="Coinbase USDC Vault (0x71C...88a4)">

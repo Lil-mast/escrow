@@ -1,9 +1,9 @@
 /* eslint-disable */
-// Originkit — props baked into the default export.
+// Originkit component with props baked into the default export.
 "use client"
 
 /**
- * Masthead — the wordmark set as a full-width masthead, letters rising out of a baseline mask one
+ * Masthead, the wordmark set as a full-width masthead, with letters rising out of a baseline mask one
  * at a time as the load passes each letter's share, over a hairline rule that draws across with
  * the progress and a small three-digit count.
  * Each letter is triggered by progress but then rises on its own 1.1s curve, so a surge sends a
@@ -32,14 +32,14 @@ const RenderTarget = {
 
 // ── editorial-kit v1 ──
 // Shared by every preloaders/editorial/ component. Canonical copy:
-// preloaders/editorial/kit/editorial-kit.v1.ts — edit there, then run
+// preloaders/editorial/kit/editorial-kit.v1.ts, edit there, then run
 // preloaders/editorial/checks/inject-kit.mjs; kit-sync.mjs enforces it.
 //
 // Same timeline as preloaders/kit (preloader-kit v1), for DOM scenes instead of a canvas:
 //   CANVAS  loops a simulated load (surges and stalls), reveal, a hold, then again.
 //   PREVIEW plays once, gated by the real page load, then hides the overlay and calls onComplete.
 // A scene is { revealS, reset?, frame(f) }. frame() writes styles straight to nodes the
-// component rendered once — nothing re-renders per frame. Raw rAF, not useAnimate: the whole
+// component rendered once, nothing re-renders per frame. Raw rAF, not useAnimate: the whole
 // scene is a pure function of load progress, which a tween cannot follow, and raw rAF ticks on
 // the Framer canvas. At reveal = 1 a scene must leave every pixel of the root transparent, so
 // what shows is the live page under the overlay.
@@ -49,7 +49,7 @@ interface EdFrame {
     /** Seconds since this run started. */
     t: number
     dt: number
-    /** Load progress 0..1 — simulated on the canvas, held back by the real load in preview. */
+    /** Load progress 0..1, simulated on the canvas and held back by the real load in preview. */
     progress: number
     /** Reveal 0..1, 0 until the load completes. */
     reveal: number
@@ -274,7 +274,7 @@ const PAPER = "#EEEAE3"
 const INK = "#151412"
 /** Seconds one letter takes to rise once the load has reached it. */
 const RISE_S = 1.1
-/** Letter travel, % of its own line box — clears the mask with room for descenders. */
+/** Letter travel, % of its own line box, clearing the mask with room for descenders. */
 const TRAVEL = 130
 
 interface Props {
@@ -319,7 +319,7 @@ function __OriginkitBase_Masthead(props: Props) {
                 at.fill(-1)
             }
             // Fit the word inside the 5cqw/5cqw insets (already ~90% of w), leaving another 90%
-            // of slack inside THAT box — not 90% of the full root — so equal breathing room
+            // of slack inside THAT box, not 90% of the full root, so equal breathing room
             // survives on both sides instead of the glyphs running edge to edge on one of them.
             const m = measureRef.current
             const line = lineRef.current

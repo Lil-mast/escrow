@@ -1,8 +1,9 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
+import type { RequestHandler } from 'express';
 import { config } from '../config.js';
 import { ApiError } from '../lib/http.js';
 
-function limiter(max: number) {
+function limiter(max: number): RequestHandler {
   return rateLimit({
     windowMs: config.rateLimit.windowMs,
     limit: max,
@@ -19,7 +20,7 @@ function limiter(max: number) {
         ),
       );
     },
-  });
+  }) as unknown as RequestHandler;
 }
 
 export const generalLimiter = limiter(config.rateLimit.max);
