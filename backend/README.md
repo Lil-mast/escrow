@@ -240,6 +240,8 @@ Not implemented yet:
 - [ARCHITECTURE.md](./ARCHITECTURE.md) - layers, request lifecycle, auth, middleware, and deployment.
 - [API.md](./API.md) - endpoint contracts and error model.
 - [DATABASE.md](./DATABASE.md) - schema, indexes, state machines, migrations, and Neon notes.
+- [IMPLEMENTATION.md](./IMPLEMENTATION.md) - what was built, file map, and design decisions.
+- [VERIFICATION.md](./VERIFICATION.md) - commands run, test results, and smoke-test evidence.
 
 ## License
 
