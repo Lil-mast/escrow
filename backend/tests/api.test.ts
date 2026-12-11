@@ -32,7 +32,7 @@ describe('API edge behavior', () => {
 
   it('rejects unsafe requests from an untrusted origin', async () => {
     const response = await request(app)
-      .post('/api/auth/login')
+      .post('/api/auth/sign-in/email')
       .set('Origin', 'https://evil.example')
       .send({ email: 'a@b.com', password: 'password1234' });
 

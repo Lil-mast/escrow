@@ -6,7 +6,8 @@ export type ScreenId =
   | 'fund-deposit'
   | 'activity'
   | 'account'
-  | 'sign-in';
+  | 'sign-in'
+  | 'reset-password';
 
 export type EscrowStatus = 'Locked' | 'Completed' | 'Disputed';
 
@@ -32,6 +33,7 @@ export interface EscrowVault {
   amount: number;
   feePercent: number;
   deliveryLabel: string;
+  role?: 'buyer' | 'creator';
   status: EscrowStatus;
   subStatusLabel: string;
   progressPercent: number;
@@ -95,7 +97,7 @@ export interface UserProfile {
 
 export interface DepositDraft {
   buyerName: string;
-  creatorId: string;
+  creatorEmail: string;
   fundingSource: string;
   deliveryWindow: string;
   notes: string;

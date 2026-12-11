@@ -23,6 +23,7 @@ export interface CreateEscrowInput {
   title?: string;
   buyerName: string;
   buyerEmail?: string;
+  creatorEmail?: string;
   fundingSource?: string;
   deliveryWindowDays: 7 | 14 | 30;
   notes?: string;
@@ -150,17 +151,38 @@ async function nextTransactionCode(client: import('pg').PoolClient): Promise<str
 
 export async function createEscrow(
   input: CreateEscrowInput,
-  creator: { id: string; name: string },
+  actor: { id: string; name: string; email: string },
 ): Promise<EscrowDetail> {
   const amountCents = input.items.reduce((sum, item) => sum + item.amountCents, 0);
   const title = input.title?.trim() || input.items[0]!.title;
-  const email = input.buyerEmail?.trim().toLowerCase();
+  const buyerName = input.buyerName.trim();
+  const buyerEmail = input.buyerEmail?.trim().toLowerCase();
+  const creatorEmail = input.creatorEmail?.trim().toLowerCase();
 
+  let creatorId = actor.id;
   let buyerId: string | null = null;
-  if (email) {
-    const buyer = await pool.query('SELECT id FROM users WHERE lower(email) = lower($1)', [email]);
+
+  if (creatorEmail) {
+    // Buyer-initiated vault: the caller funds and the invited creator receives.
+    if (creatorEmail === actor.email.trim().toLowerCase()) {
+      throw new ApiError(400, 'VALIDATION_ERROR', 'The creator must be a different account');
+    }
+
+    const creatorRow = await pool.query('SELECT id FROM users WHERE lower(email) = lower($1)', [
+      creatorEmail,
+    ]);
+    const found = creatorRow.rows[0]?.id as string | undefined;
+    if (!found) {
+      throw new ApiError(404, 'NOT_FOUND', 'Creator account not found');
+    }
+
+    creatorId = found;
+    buyerId = actor.id;
+  } else if (buyerEmail) {
+    // Creator-initiated vault: the caller creates and an optional buyer is invited.
+    const buyer = await pool.query('SELECT id FROM users WHERE lower(email) = lower($1)', [buyerEmail]);
     const found = buyer.rows[0]?.id ?? null;
-    buyerId = found === creator.id ? null : found;
+    buyerId = found === actor.id ? null : found;
   }
 
   const escrowId = await withTransaction(async (client) => {
@@ -183,8 +205,8 @@ export async function createEscrow(
         transactionCode,
         title,
         buyerId,
-        input.buyerName.trim(),
-        creator.id,
+        buyerName,
+        creatorId,
         amountCents,
         input.items.length,
         input.deliveryWindowDays,
@@ -205,7 +227,7 @@ export async function createEscrow(
     await client.query(
       `INSERT INTO escrow_members (escrow_id, user_id, role)
        VALUES ($1, $2, 'creator')`,
-      [id, creator.id],
+      [id, creatorId],
     );
 
     if (buyerId) {
@@ -221,8 +243,8 @@ export async function createEscrow(
        VALUES ($1, $2, 'escrow_locked', $3, $4, 'primary')`,
       [
         id,
-        creator.id,
-        `${input.buyerName.trim()} funded the vault`,
+        actor.id,
+        `${buyerName} funded the vault`,
         `Encrypted deposit of ${(amountCents / 100).toFixed(2)} KES established`,
       ],
     );
@@ -232,13 +254,13 @@ export async function createEscrow(
        SELECT m.user_id, $1, $2
          FROM escrow_members m
         WHERE m.escrow_id = $1`,
-      [id, `${input.buyerName.trim()} funded ${title} (${transactionCode})`],
+      [id, `${buyerName} funded ${title} (${transactionCode})`],
     );
 
     return id;
   });
 
-  return getEscrowDetail(creator.id, escrowId);
+  return getEscrowDetail(actor.id, escrowId);
 }
 
 export async function verifyDelivery(

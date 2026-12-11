@@ -40,6 +40,7 @@ const createSchema = z.object({
   title: z.string().trim().min(1).max(200).optional(),
   buyerName: z.string().trim().min(1).max(160),
   buyerEmail: z.string().trim().email().max(254).optional(),
+  creatorEmail: z.string().trim().email().max(254).optional(),
   fundingSource: z.string().trim().max(200).optional(),
   deliveryWindowDays: z.union([z.literal(7), z.literal(14), z.literal(30)]),
   notes: z.string().trim().max(2_000).optional(),

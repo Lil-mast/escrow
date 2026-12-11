@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import {
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type {
   ActivityLogItem,
   AlertItem,
   Counterparty,
@@ -9,17 +9,17 @@ import {
   ScreenId,
   UserProfile,
 } from '../types';
+import * as auth from '../lib/auth';
+import { api, isSessionExpired, type EscrowDetailDto, type PayoutMethodDto } from '../lib/api';
 import {
-  IMAGES,
-  INITIAL_ALERTS,
-  INITIAL_COUNTERPARTIES,
-  INITIAL_DEPOSIT_DRAFT,
-  INITIAL_ESCROWS,
-  INITIAL_OVERVIEW_ACTIVITY,
-  INITIAL_PAYOUT_METHODS,
-  INITIAL_SECURITY_ACTIVITY,
-  INITIAL_USER,
-} from '../data/seedData';
+  mapAlert,
+  mapCounterparty,
+  mapEscrow,
+  mapPayoutMethod,
+  mapSecurityActivity,
+  mapUserProfile,
+  formatRelativeTime,
+} from '../lib/mappers';
 
 interface ToastState {
   id: number;
@@ -27,10 +27,13 @@ interface ToastState {
   tone: 'success' | 'info' | 'warning';
 }
 
+type AuthState = 'restoring' | 'anonymous' | 'authenticated';
+
 interface TrustVaultContextValue {
   activeScreen: ScreenId;
   selectedEscrowId: string;
   isAuthenticated: boolean;
+  isRestoring: boolean;
   user: UserProfile;
   escrows: EscrowVault[];
   payoutMethods: PayoutMethod[];
@@ -41,28 +44,48 @@ interface TrustVaultContextValue {
   alerts: AlertItem[];
   toast: ToastState | null;
   navigate: (screen: ScreenId, escrowId?: string) => void;
-  signIn: (email: string) => void;
-  signOut: () => void;
-  verifyDelivery: (escrowId: string) => void;
-  releaseFunds: (escrowId: string) => void;
-  raiseDispute: (escrowId: string, reason: string) => void;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (name: string, email: string, password: string) => Promise<void>;
+  verifyEmail: (email: string, otp: string) => Promise<'authenticated' | 'verified'>;
+  resendVerification: (email: string) => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<void>;
+  resetPassword: (token: string, newPassword: string) => Promise<void>;
+  signOut: () => Promise<void>;
+  verifyDelivery: (escrowId: string) => Promise<void>;
+  releaseFunds: (escrowId: string) => Promise<void>;
+  raiseDispute: (escrowId: string, reason: string) => Promise<void>;
   saveDepositDraft: (draft: DepositDraft) => void;
-  createDepositEscrow: (draft: DepositDraft) => void;
-  updateUserProfile: (updates: Partial<UserProfile>) => void;
-  addPayoutMethod: (method: Omit<PayoutMethod, 'id'>) => void;
-  markAllAlertsRead: () => void;
+  createDepositEscrow: (draft: DepositDraft) => Promise<void>;
+  updateUserProfile: (updates: Partial<UserProfile>) => Promise<void>;
+  addPayoutMethod: (method: Omit<PayoutMethod, 'id'>) => Promise<void>;
+  markAllAlertsRead: () => Promise<void>;
   showToast: (message: string, tone?: 'success' | 'info' | 'warning') => void;
   dismissToast: () => void;
 }
 
 const TrustVaultContext = createContext<TrustVaultContextValue | null>(null);
 
-const STORAGE_KEY = 'escrow_app_state_v1';
+const DRAFT_KEY = 'escrow_deposit_draft_v2';
 
-interface PersistedState {
+const EMPTY_USER: UserProfile = {
+  name: '',
+  email: '',
+  roleTitle: '',
+  accountId: '',
+  avatar: '',
+  defaultCurrency: 'KES · Kenyan Shilling',
+  feeModel: '1% added to sale price',
+  twoFactor: 'Email verification code',
+  trustLevel: '',
+  vaultRef: '',
+  disputeRate: '0%',
+  avgRelease: '0 days',
+  rating: '0%',
+};
+
+interface WorkspaceState {
   activeScreen: ScreenId;
   selectedEscrowId: string;
-  isAuthenticated: boolean;
   user: UserProfile;
   escrows: EscrowVault[];
   payoutMethods: PayoutMethod[];
@@ -73,57 +96,104 @@ interface PersistedState {
   alerts: AlertItem[];
 }
 
-function loadInitialState(): PersistedState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      if (parsed && Array.isArray(parsed.escrows) && parsed.user) {
-        return {
-          activeScreen: parsed.activeScreen || 'landing',
-          selectedEscrowId: parsed.selectedEscrowId || 'tv-8842',
-          isAuthenticated: parsed.isAuthenticated ?? true,
-          user: parsed.user,
-          escrows: parsed.escrows,
-          payoutMethods: parsed.payoutMethods || INITIAL_PAYOUT_METHODS,
-          counterparties: parsed.counterparties || INITIAL_COUNTERPARTIES,
-          overviewActivity: parsed.overviewActivity || INITIAL_OVERVIEW_ACTIVITY,
-          securityActivity: parsed.securityActivity || INITIAL_SECURITY_ACTIVITY,
-          depositDraft: parsed.depositDraft || INITIAL_DEPOSIT_DRAFT,
-          alerts: parsed.alerts || INITIAL_ALERTS,
-        };
-      }
-    }
-  } catch {
-    // Fallback to initial seed state if storage is unavailable
+function initialScreen(): ScreenId {
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/reset-password')) {
+    return 'reset-password';
   }
+  return 'landing';
+}
 
+function defaultDraft(): DepositDraft {
   return {
-    activeScreen: 'landing',
-    selectedEscrowId: 'tv-8842',
-    isAuthenticated: true,
-    user: INITIAL_USER,
-    escrows: INITIAL_ESCROWS,
-    payoutMethods: INITIAL_PAYOUT_METHODS,
-    counterparties: INITIAL_COUNTERPARTIES,
-    overviewActivity: INITIAL_OVERVIEW_ACTIVITY,
-    securityActivity: INITIAL_SECURITY_ACTIVITY,
-    depositDraft: INITIAL_DEPOSIT_DRAFT,
-    alerts: INITIAL_ALERTS,
+    buyerName: '',
+    creatorEmail: 'amara@lagosforge.co',
+    fundingSource: 'Verified Banking Partner · Ksh settled',
+    deliveryWindow: '14 Days',
+    notes: '',
+    agreedToTerms: false,
+    items: [
+      {
+        id: 'item-1',
+        title: 'Custom Brand Identity Package',
+        subtitle: '1 unit · Vector source files included',
+        amount: 3500,
+      },
+      {
+        id: 'item-2',
+        title: 'Animated Social Media Kit',
+        subtitle: '1 unit · 10 motion templates',
+        amount: 1000,
+      },
+    ],
   };
 }
 
-export function TrustVaultProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<PersistedState>(loadInitialState);
-  const [toast, setToast] = useState<ToastState | null>(null);
+function loadDraft(): DepositDraft {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return defaultDraft();
+    const parsed = JSON.parse(raw) as Partial<DepositDraft>;
+    if (!parsed || !Array.isArray(parsed.items)) return defaultDraft();
+    return {
+      ...defaultDraft(),
+      ...parsed,
+      items: parsed.items.map((item, index) => ({
+        id: item.id || `item-${index + 1}`,
+        title: item.title || '',
+        subtitle: item.subtitle || '',
+        amount: Number(item.amount) || 0,
+      })),
+    };
+  } catch {
+    return defaultDraft();
+  }
+}
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [state]);
+function initialState(): WorkspaceState {
+  return {
+    activeScreen: initialScreen(),
+    selectedEscrowId: '',
+    user: EMPTY_USER,
+    escrows: [],
+    payoutMethods: [],
+    counterparties: [],
+    overviewActivity: [],
+    securityActivity: [],
+    depositDraft: loadDraft(),
+    alerts: [],
+  };
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message;
+  return 'Something went wrong. Try again.';
+}
+
+function iconToType(iconName: string): PayoutMethodDto['type'] {
+  if (iconName === 'currency_bitcoin') return 'crypto';
+  if (iconName === 'payments') return 'paypal';
+  if (iconName === 'public') return 'wise';
+  if (iconName === 'account_balance') return 'bank';
+  return 'other';
+}
+
+function deliveryDays(value: string): 7 | 14 | 30 {
+  if (value.startsWith('7')) return 7;
+  if (value.startsWith('30')) return 30;
+  return 14;
+}
+
+export function TrustVaultProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<WorkspaceState>(initialState);
+  const [authState, setAuthState] = useState<AuthState>('restoring');
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const restored = useRef(false);
+
+  const showToast = (message: string, tone: 'success' | 'info' | 'warning' = 'success') => {
+    setToast({ id: Date.now(), message, tone });
+  };
+
+  const dismissToast = () => setToast(null);
 
   useEffect(() => {
     if (!toast) return;
@@ -131,11 +201,126 @@ export function TrustVaultProvider({ children }: { children: React.ReactNode }) 
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const showToast = (message: string, tone: 'success' | 'info' | 'warning' = 'success') => {
-    setToast({ id: Date.now(), message, tone });
+  useEffect(() => {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(state.depositDraft));
+    } catch {
+      // Ignore storage quota errors.
+    }
+  }, [state.depositDraft]);
+
+  const handleError = (error: unknown): void => {
+    if (isSessionExpired(error)) {
+      auth.clearJwtCache();
+      setAuthState('anonymous');
+      setState((prev) => ({
+        ...prev,
+        activeScreen: 'sign-in',
+        user: EMPTY_USER,
+        escrows: [],
+        payoutMethods: [],
+        counterparties: [],
+        overviewActivity: [],
+        securityActivity: [],
+        alerts: [],
+      }));
+      showToast('Your session expired. Sign in again.', 'warning');
+      return;
+    }
+    showToast(errorMessage(error), 'warning');
   };
 
-  const dismissToast = () => setToast(null);
+  /**
+   * Loads every server-backed surface in parallel. Returns the local display
+   * name so callers can merge a freshly returned escrow without another fetch.
+   */
+  const refreshWorkspace = async (): Promise<string> => {
+    const [overview, summaries, account, alerts] = await Promise.all([
+      api.getOverview(),
+      api.listEscrows(),
+      api.getAccount(),
+      api.listAlerts(),
+    ]);
+
+    const name = account.user.name;
+
+    setState((prev) => ({
+      ...prev,
+      user: mapUserProfile(account.user, account),
+      escrows: summaries.map((summary) => mapEscrow(summary, name)),
+      payoutMethods: account.payoutMethods.map(mapPayoutMethod),
+      counterparties: account.counterparties.map(mapCounterparty),
+      securityActivity: account.securityActivity.map(mapSecurityActivity),
+      overviewActivity: overview.recentActivity.map((entry) => ({
+        id: entry.id,
+        message: entry.message,
+        timestamp: formatRelativeTime(entry.createdAt),
+        escrowId: entry.escrowId ?? undefined,
+      })),
+      alerts: alerts.map(mapAlert),
+      depositDraft: prev.depositDraft.buyerName.trim()
+        ? prev.depositDraft
+        : { ...prev.depositDraft, buyerName: name },
+    }));
+
+    return name;
+  };
+
+  const mergeDetail = (detail: EscrowDetailDto): void => {
+    setState((prev) => {
+      const mapped = mapEscrow(detail, prev.user.name, detail);
+      const exists = prev.escrows.some((escrow) => escrow.id === mapped.id);
+      return {
+        ...prev,
+        selectedEscrowId: mapped.id,
+        escrows: exists
+          ? prev.escrows.map((escrow) => (escrow.id === mapped.id ? mapped : escrow))
+          : [mapped, ...prev.escrows],
+      };
+    });
+  };
+
+  const loadEscrowDetail = async (escrowId: string): Promise<void> => {
+    try {
+      const detail = await api.getEscrow(escrowId);
+      mergeDetail(detail);
+    } catch (error) {
+      handleError(error);
+    }
+  };
+
+  useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
+
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const session = await auth.getSession();
+        if (cancelled) return;
+        if (!session) {
+          setAuthState('anonymous');
+          return;
+        }
+
+        await refreshWorkspace();
+        if (cancelled) return;
+
+        setAuthState('authenticated');
+        setState((prev) => ({
+          ...prev,
+          activeScreen: prev.activeScreen === 'reset-password' ? 'reset-password' : 'escrows',
+        }));
+      } catch {
+        if (!cancelled) setAuthState('anonymous');
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const navigate = (screen: ScreenId, escrowId?: string) => {
     setState((prev) => ({
@@ -144,298 +329,210 @@ export function TrustVaultProvider({ children }: { children: React.ReactNode }) 
       selectedEscrowId: escrowId ?? prev.selectedEscrowId,
     }));
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+
+    if (screen === 'escrow-details') {
+      const id = escrowId ?? state.selectedEscrowId;
+      if (id) void loadEscrowDetail(id);
+    }
   };
 
-  const signIn = (email: string) => {
-    setState((prev) => ({
-      ...prev,
-      isAuthenticated: true,
-      activeScreen: 'escrows',
-      user: {
-        ...prev.user,
-        email: email.trim() || prev.user.email,
-      },
-    }));
+  const signIn = async (email: string, password: string): Promise<void> => {
+    await auth.signIn(email, password);
+    await refreshWorkspace();
+    setAuthState('authenticated');
+    setState((prev) => ({ ...prev, activeScreen: 'escrows' }));
     showToast('Signed in to Escrow', 'success');
   };
 
-  const signOut = () => {
-    setState((prev) => ({
-      ...prev,
-      isAuthenticated: false,
-      activeScreen: 'sign-in',
-    }));
+  const signUp = async (name: string, email: string, password: string): Promise<void> => {
+    await auth.signUp(name, email, password);
+    await auth.sendVerificationOtp(email);
   };
 
-  const verifyDelivery = (escrowId: string) => {
-    setState((prev) => {
-      const target = prev.escrows.find((e) => e.id === escrowId);
-      if (!target) return prev;
-      const nextProgress = Math.min(100, target.progressPercent + 15);
-      const updatedEscrows = prev.escrows.map((e) =>
-        e.id === escrowId
-          ? {
-              ...e,
-              progressPercent: nextProgress,
-              timeline: [
-                {
-                  id: `evt-${Date.now()}`,
-                  actor: `${prev.user.name} verified`,
-                  description: 'Mutual delivery milestone inspection confirmed',
-                  timestamp: 'Just now',
-                  tone: 'success' as const,
-                },
-                ...e.timeline,
-              ],
-            }
-          : e
-      );
-      return {
+  const verifyEmail = async (
+    email: string,
+    otp: string,
+  ): Promise<'authenticated' | 'verified'> => {
+    await auth.verifyEmailOtp(email, otp);
+    const session = await auth.getSession();
+    if (!session) return 'verified';
+
+    await refreshWorkspace();
+    setAuthState('authenticated');
+    setState((prev) => ({ ...prev, activeScreen: 'escrows' }));
+    showToast('Email verified. Welcome to Escrow.', 'success');
+    return 'authenticated';
+  };
+
+  const resendVerification = async (email: string): Promise<void> => {
+    await auth.sendVerificationOtp(email);
+    showToast('A new verification code is on its way.', 'info');
+  };
+
+  const requestPasswordReset = async (email: string): Promise<void> => {
+    await auth.requestPasswordReset(email, `${window.location.origin}/reset-password`);
+    showToast('If that email exists, a reset link has been sent.', 'info');
+  };
+
+  const resetPassword = async (token: string, newPassword: string): Promise<void> => {
+    await auth.resetPassword(token, newPassword);
+    auth.clearJwtCache();
+    window.history.replaceState({}, '', '/');
+    setState((prev) => ({ ...prev, activeScreen: 'sign-in' }));
+    showToast('Password reset. Sign in with your new password.', 'success');
+  };
+
+  const signOut = async (): Promise<void> => {
+    try {
+      await auth.signOut();
+    } catch {
+      // Signing out locally is still correct if the upstream call fails.
+    } finally {
+      auth.clearJwtCache();
+      setAuthState('anonymous');
+      setState((prev) => ({
         ...prev,
-        escrows: updatedEscrows,
-        overviewActivity: [
-          {
-            id: `act-${Date.now()}`,
-            message: `${prev.user.name} verified delivery milestone for ${target.title}`,
-            timestamp: 'Just now',
-            escrowId,
-          },
-          ...prev.overviewActivity,
-        ],
-      };
-    });
-    showToast('Delivery verification recorded in audit trail', 'success');
+        activeScreen: 'sign-in',
+        selectedEscrowId: '',
+        user: EMPTY_USER,
+        escrows: [],
+        payoutMethods: [],
+        counterparties: [],
+        overviewActivity: [],
+        securityActivity: [],
+        alerts: [],
+      }));
+    }
   };
 
-  const releaseFunds = (escrowId: string) => {
-    setState((prev) => {
-      const target = prev.escrows.find((e) => e.id === escrowId);
-      if (!target) return prev;
-      const updatedEscrows = prev.escrows.map((e) =>
-        e.id === escrowId
-          ? {
-              ...e,
-              status: 'Completed' as const,
-              subStatusLabel: 'Settled',
-              progressPercent: 100,
-              deliveryLabel: 'Released Just now',
-              timeline: [
-                {
-                  id: `rel-${Date.now()}`,
-                  actor: 'Escrow released',
-                  description: `Ksh ${e.amount.toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })} settled to ${e.settlementRail}`,
-                  timestamp: 'Just now',
-                  tone: 'success' as const,
-                },
-                ...e.timeline,
-              ],
-            }
-          : e
-      );
-      return {
-        ...prev,
-        escrows: updatedEscrows,
-        overviewActivity: [
-          {
-            id: `act-${Date.now()}`,
-            message: `Escrow released Ksh ${target.amount.toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })} for ${target.title}`,
-            timestamp: 'Just now',
-            escrowId,
-          },
-          ...prev.overviewActivity,
-        ],
-      };
-    });
-    showToast('Funds released and cryptographic settlement finalized', 'success');
+  const runEscrowAction = async (
+    action: () => Promise<EscrowDetailDto>,
+    successMessage: string,
+    tone: 'success' | 'warning' = 'success',
+  ): Promise<void> => {
+    try {
+      const detail = await action();
+      await refreshWorkspace();
+      mergeDetail(detail);
+      showToast(successMessage, tone);
+    } catch (error) {
+      handleError(error);
+    }
   };
 
-  const raiseDispute = (escrowId: string, reason: string) => {
-    setState((prev) => {
-      const target = prev.escrows.find((e) => e.id === escrowId);
-      if (!target) return prev;
-      const updatedEscrows = prev.escrows.map((e) =>
-        e.id === escrowId
-          ? {
-              ...e,
-              status: 'Disputed' as const,
-              subStatusLabel: 'Under Review',
-              timeline: [
-                {
-                  id: `disp-${Date.now()}`,
-                  actor: `${prev.user.name} raised dispute`,
-                  description: reason || 'Escrow placed under neutral arbitration hold',
-                  timestamp: 'Just now',
-                  tone: 'danger' as const,
-                },
-                ...e.timeline,
-              ],
-            }
-          : e
-      );
-      return {
-        ...prev,
-        escrows: updatedEscrows,
-        overviewActivity: [
-          {
-            id: `act-${Date.now()}`,
-            message: `Dispute opened for ${target.title} (${target.transactionCode})`,
-            timestamp: 'Just now',
-            escrowId,
-          },
-          ...prev.overviewActivity,
-        ],
-      };
-    });
-    showToast('Dispute filed, escrow funds remain frozen in vault', 'warning');
-  };
+  const verifyDelivery = (escrowId: string): Promise<void> =>
+    runEscrowAction(
+      () => api.verifyDelivery(escrowId),
+      'Delivery verification recorded in the audit trail',
+    );
 
-  const saveDepositDraft = (draft: DepositDraft) => {
+  const releaseFunds = (escrowId: string): Promise<void> =>
+    runEscrowAction(() => api.releaseFunds(escrowId), 'Funds released and settlement finalised');
+
+  const raiseDispute = (escrowId: string, reason: string): Promise<void> =>
+    runEscrowAction(
+      () => api.openDispute(escrowId, reason),
+      'Dispute filed. Funds remain frozen in the vault.',
+      'warning',
+    );
+
+  const saveDepositDraft = (draft: DepositDraft): void => {
     setState((prev) => ({ ...prev, depositDraft: draft }));
-    showToast('Deposit draft saved locally', 'info');
+    showToast('Deposit draft saved on this device', 'info');
   };
 
-  const createDepositEscrow = (draft: DepositDraft) => {
-    const subtotal = draft.items.reduce((sum, item) => sum + item.amount, 0);
-    const codeNumber = Math.floor(8850 + Math.random() * 140);
-    const newId = `tv-${codeNumber}`;
-    const newCode = `TV-${codeNumber}`;
-    const mainTitle = draft.items[0]?.title || 'Encrypted Escrow Deposit';
-    const initials = mainTitle
-      .split(' ')
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() || '')
-      .join('');
+  const createDepositEscrow = async (draft: DepositDraft): Promise<void> => {
+    const items = draft.items
+      .filter((item) => item.amount > 0)
+      .map((item) => ({
+        title: item.title.trim() || 'Escrow item',
+        subtitle: item.subtitle.trim() || undefined,
+        amountCents: Math.round(item.amount * 100),
+      }));
 
-    const newEscrow: EscrowVault = {
-      id: newId,
-      transactionCode: newCode,
-      title: mainTitle,
-      detailTitle: mainTitle,
-      initials: initials || 'TV',
-      heroImage: IMAGES.brandIdentityHero,
-      buyer: draft.buyerName || 'Julian Vance',
-      creator: draft.creatorId || 'creator_apex_studios',
-      amount: subtotal,
-      feePercent: 1,
-      deliveryLabel: `1% fee included · ${draft.deliveryWindow} window`,
-      status: 'Locked',
-      subStatusLabel: 'Funded',
-      progressPercent: 35,
-      milestonesCount: Math.max(1, draft.items.length),
-      depositType: 'Encrypted Ksh Escrow',
-      inspectionWindow: draft.deliveryWindow,
-      settlementRail: draft.fundingSource.includes('4821')
-        ? 'Chase Bank Checking ••4821'
-        : draft.fundingSource.includes('USDC')
-          ? 'Coinbase USDC Vault'
-          : 'Verified Banking Partner',
-      notes: draft.notes,
-      showInActivity: true,
-      activityTitle: mainTitle,
-      activityBuyer: draft.buyerName,
-      activityAmount: subtotal,
-      activityDelivery: `1% fee · ${draft.deliveryWindow} window`,
-      activityThumb: IMAGES.brandIdentityHero,
-      timeline: [
-        {
-          id: `new-1-${Date.now()}`,
-          actor: 'Escrow locked',
-          description: `Ksh ${subtotal.toLocaleString('en-US', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })} in encrypted deposit`,
-          timestamp: 'Just now',
-          tone: 'success',
-        },
-        {
-          id: `new-2-${Date.now()}`,
-          actor: `${draft.buyerName} accepted`,
-          description: 'Escrow Terms & 1% Fee',
-          timestamp: 'Just now',
-          tone: 'tertiary',
-        },
-      ],
-    };
+    if (items.length === 0) {
+      showToast('Add at least one item with a positive amount.', 'warning');
+      return;
+    }
 
-    setState((prev) => ({
-      ...prev,
-      escrows: [newEscrow, ...prev.escrows],
-      depositDraft: draft,
-      selectedEscrowId: newId,
-      activeScreen: 'escrows',
-      overviewActivity: [
-        {
-          id: `act-${Date.now()}`,
-          message: `${draft.buyerName} locked Ksh ${subtotal.toLocaleString('en-US', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })} for ${mainTitle}`,
-          timestamp: 'Just now',
-          escrowId: newId,
-        },
-        ...prev.overviewActivity,
-      ],
-    }));
+    try {
+      const detail = await api.createEscrow({
+        title: items[0]!.title,
+        buyerName: draft.buyerName.trim() || state.user.name,
+        creatorEmail: draft.creatorEmail.trim() || undefined,
+        fundingSource: draft.fundingSource,
+        deliveryWindowDays: deliveryDays(draft.deliveryWindow),
+        notes: draft.notes.trim() || undefined,
+        items,
+      });
 
-    showToast(`Ksh ${subtotal.toLocaleString()} locked in vault ${newCode}`, 'success');
+      await refreshWorkspace();
+      mergeDetail(detail);
+      setState((prev) => ({
+        ...prev,
+        activeScreen: 'escrow-details',
+        selectedEscrowId: detail.id,
+        depositDraft: draft,
+      }));
+      showToast(
+        `Ksh ${(detail.amountCents / 100).toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })} locked in vault ${detail.transactionCode}`,
+        'success',
+      );
+    } catch (error) {
+      handleError(error);
+    }
   };
 
-  const updateUserProfile = (updates: Partial<UserProfile>) => {
-    setState((prev) => ({
-      ...prev,
-      user: { ...prev.user, ...updates },
-      securityActivity: [
-        {
-          id: `sec-${Date.now()}`,
-          message: `${updates.name || prev.user.name} updated verified profile details`,
-          timestamp: 'Just now',
-        },
-        ...prev.securityActivity,
-      ],
-    }));
-    showToast('Profile settings updated', 'success');
+  const updateUserProfile = async (updates: Partial<UserProfile>): Promise<void> => {
+    // Email is owned by Managed Better Auth and cannot be edited through the API.
+    const payload: { name?: string; roleTitle?: string } = {};
+    if (updates.name !== undefined) payload.name = updates.name;
+    if (updates.roleTitle !== undefined) payload.roleTitle = updates.roleTitle;
+
+    try {
+      await api.updateProfile(payload);
+      await refreshWorkspace();
+      showToast('Profile settings updated', 'success');
+    } catch (error) {
+      handleError(error);
+    }
   };
 
-  const addPayoutMethod = (method: Omit<PayoutMethod, 'id'>) => {
-    setState((prev) => ({
-      ...prev,
-      payoutMethods: [
-        ...prev.payoutMethods,
-        {
-          ...method,
-          id: `pm-${Date.now()}`,
-        },
-      ],
-      securityActivity: [
-        {
-          id: `sec-${Date.now()}`,
-          message: `${prev.user.name} connected payout method ${method.name}`,
-          timestamp: 'Just now',
-        },
-        ...prev.securityActivity,
-      ],
-    }));
-    showToast(`Added ${method.name} to payout methods`, 'success');
+  const addPayoutMethod = async (method: Omit<PayoutMethod, 'id'>): Promise<void> => {
+    try {
+      await api.addPayoutMethod({
+        type: iconToType(method.iconName),
+        label: method.name,
+        details: method.details,
+      });
+      await refreshWorkspace();
+      showToast(`Added ${method.name} to payout methods`, 'success');
+    } catch (error) {
+      handleError(error);
+    }
   };
 
-  const markAllAlertsRead = () => {
-    setState((prev) => ({
-      ...prev,
-      alerts: prev.alerts.map((a) => ({ ...a, unread: false })),
-    }));
+  const markAllAlertsRead = async (): Promise<void> => {
+    try {
+      await api.markAllAlertsRead();
+      setState((prev) => ({
+        ...prev,
+        alerts: prev.alerts.map((alert) => ({ ...alert, unread: false })),
+      }));
+    } catch (error) {
+      handleError(error);
+    }
   };
 
   const value = useMemo<TrustVaultContextValue>(
     () => ({
       activeScreen: state.activeScreen,
       selectedEscrowId: state.selectedEscrowId,
-      isAuthenticated: state.isAuthenticated,
+      isAuthenticated: authState === 'authenticated',
+      isRestoring: authState === 'restoring',
       user: state.user,
       escrows: state.escrows,
       payoutMethods: state.payoutMethods,
@@ -447,6 +544,11 @@ export function TrustVaultProvider({ children }: { children: React.ReactNode }) 
       toast,
       navigate,
       signIn,
+      signUp,
+      verifyEmail,
+      resendVerification,
+      requestPasswordReset,
+      resetPassword,
       signOut,
       verifyDelivery,
       releaseFunds,
@@ -459,7 +561,8 @@ export function TrustVaultProvider({ children }: { children: React.ReactNode }) 
       showToast,
       dismissToast,
     }),
-    [state, toast]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state, authState, toast],
   );
 
   return <TrustVaultContext.Provider value={value}>{children}</TrustVaultContext.Provider>;
