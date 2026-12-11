@@ -3,12 +3,20 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "pnpm@12.4.1",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "backend:dev": "pnpm --filter @escrow/backend dev",
+    "backend:build": "pnpm --filter @escrow/backend build",
+    "backend:start": "pnpm --filter @escrow/backend start",
+    "backend:lint": "pnpm --filter @escrow/backend lint",
+    "backend:test": "pnpm --filter @escrow/backend test",
+    "backend:db:migrate": "pnpm --filter @escrow/backend db:migrate",
+    "backend:db:seed": "pnpm --filter @escrow/backend db:seed"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

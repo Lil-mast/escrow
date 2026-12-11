@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import MastheadReveal from './components/originkit/ui/masthead-reveal';
 import { Sidebar } from './components/Sidebar';
 import { Toast } from './components/Toast';
 import { TrustVaultProvider, useTrustVault } from './context/TrustVaultContext';
@@ -73,9 +74,28 @@ function TrustVaultShell() {
 }
 
 export default function App() {
+  const [loading, setLoading] = useState(true);
+
   return (
     <TrustVaultProvider>
       <TrustVaultShell />
+      {loading && (
+        <MastheadReveal
+          text="ESCROW"
+          background="#151412"
+          textColor="#EEEAE3"
+          onComplete={() => setLoading(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            width: '100vw',
+            height: '100dvh',
+            minWidth: 0,
+            minHeight: 0,
+            zIndex: 50,
+          }}
+        />
+      )}
     </TrustVaultProvider>
   );
 }

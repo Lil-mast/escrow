@@ -333,13 +333,13 @@ export function LandingScreen() {
 
             <div className="relative z-10 w-full p-8 md:p-14 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
               <div className="max-w-2xl flex flex-col gap-5">
-                <p className="font-body text-body-sm text-[#E5DEC9] tracking-wide">
+                <p className="font-body text-body-sm text-[#D9D8D1] tracking-wide">
                   256-bit Encrypted Ksh Escrow · 1.0% Flat Fee · Dual-Party Verification
                 </p>
-                <h1 className="font-headline text-[clamp(2.25rem,4.5vw,3.75rem)] leading-[1.08] tracking-tight font-bold text-[#FAF7F2] text-balance">
+                <h1 className="font-headline text-[clamp(2.25rem,4.5vw,3.75rem)] leading-[1.08] tracking-tight font-bold text-[#F5F4EF] text-balance">
                   Escrow protection built for independent work.
                 </h1>
-                <p className="font-body text-body-lg text-[#E5DEC9] max-w-xl leading-relaxed">
+                <p className="font-body text-body-lg text-[#D9D8D1] max-w-xl leading-relaxed">
                   Lock client deposits in an encrypted vault before work begins, verify milestones
                   together, and release funds straight to your bank without chargeback risk.
                 </p>
@@ -347,33 +347,33 @@ export function LandingScreen() {
                   <button
                     type="button"
                     onClick={() => navigate('fund-deposit')}
-                    className="rounded-full bg-[#F7F4EC] text-[#1F1E1C] px-7 py-3 font-label text-label-lg hover:bg-[#EAE4D7] transition-colors duration-state-change whitespace-nowrap shrink-0"
+                    className="rounded-full bg-[#F1F0EC] text-[#1F1E1C] px-7 py-3 font-label text-label-lg hover:bg-[#D9D8D1] transition-colors duration-state-change whitespace-nowrap shrink-0"
                   >
                     Start Escrow Deposit
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('escrows')}
-                    className="font-label text-label-lg text-[#FAF7F2] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                    className="font-label text-label-lg text-[#F5F4EF] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
                   >
                     Inspect live vaults →
                   </button>
                 </div>
               </div>
 
-              <div className="rounded-lg bg-[#1F1E1C]/85 backdrop-blur-sm border border-[#FAF7F2]/20 p-5 flex items-center gap-6 shrink-0">
+              <div className="rounded-lg bg-[#1F1E1C]/85 backdrop-blur-sm border border-[#F5F4EF]/20 p-5 flex items-center gap-6 shrink-0">
                 <div className="flex flex-col">
-                  <span className="font-headline text-headline-md text-[#FAF7F2] tabular-nums">
+                  <span className="font-headline text-headline-md text-[#F5F4EF] tabular-nums">
                     Ksh 48,000
                   </span>
-                  <span className="font-body text-body-sm text-[#D6CEBE]">Settled Volume</span>
+                  <span className="font-body text-body-sm text-[#C8C7C0]">Settled Volume</span>
                 </div>
-                <div className="w-px h-9 bg-[#FAF7F2]/20" aria-hidden="true" />
+                <div className="w-px h-9 bg-[#F5F4EF]/20" aria-hidden="true" />
                 <div className="flex flex-col">
-                  <span className="font-headline text-headline-md text-[#FAF7F2] tabular-nums">
+                  <span className="font-headline text-headline-md text-[#F5F4EF] tabular-nums">
                     1.2 days
                   </span>
-                  <span className="font-body text-body-sm text-[#D6CEBE]">Avg Release</span>
+                  <span className="font-body text-body-sm text-[#C8C7C0]">Avg Release</span>
                 </div>
               </div>
             </div>
@@ -537,13 +537,13 @@ export function LandingScreen() {
 
               <article className="rounded-lg bg-primary text-on-primary p-8 flex flex-col justify-between gap-6">
                 <div className="flex flex-col gap-2">
-                  <span className="font-label text-label-md text-[#D6CEBE]">
+                  <span className="font-label text-label-md text-[#C8C7C0]">
                     02. Transparent Pricing
                   </span>
                   <h3 className="font-headline text-headline-sm text-on-primary">
                     1.0% Flat Service Fee
                   </h3>
-                  <p className="font-body text-body-md text-[#E5DEC9] leading-relaxed">
+                  <p className="font-body text-body-md text-[#D9D8D1] leading-relaxed">
                     Added cleanly to the sale price compared to 3.5% card processing fees. Zero
                     retainers or hidden payout deductions.
                   </p>
@@ -959,11 +959,11 @@ export function LandingScreen() {
         <section className="max-w-6xl mx-auto px-6 py-16">
           <div className="rounded-xl bg-primary text-on-primary p-10 md:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-xl flex flex-col gap-3">
-              <span className="font-label text-label-md text-[#D6CEBE]">Ready to transact</span>
+              <span className="font-label text-label-md text-[#C8C7C0]">Ready to transact</span>
               <h2 className="font-headline text-[clamp(1.75rem,3vw,2.5rem)] leading-tight text-on-primary text-balance">
                 Open your first encrypted escrow vault today.
               </h2>
-              <p className="font-body text-body-lg text-[#E5DEC9] leading-relaxed">
+              <p className="font-body text-body-lg text-[#D9D8D1] leading-relaxed">
                 Inspect the active portfolio, verify milestone deliveries, or lock a new Ksh deposit
                 directly inside the Escrow workspace.
               </p>
@@ -972,14 +972,14 @@ export function LandingScreen() {
               <button
                 type="button"
                 onClick={() => navigate('escrows')}
-                className="rounded-full bg-[#F7F4EC] text-[#1F1E1C] px-6 py-3 font-label text-label-lg hover:bg-[#EAE4D7] transition-colors duration-state-change whitespace-nowrap shrink-0"
+                className="rounded-full bg-[#F1F0EC] text-[#1F1E1C] px-6 py-3 font-label text-label-lg hover:bg-[#D9D8D1] transition-colors duration-state-change whitespace-nowrap shrink-0"
               >
                 Open Escrows Dashboard
               </button>
               <button
                 type="button"
                 onClick={() => navigate('fund-deposit')}
-                className="rounded-full border border-[#FAF7F2]/30 text-[#FAF7F2] px-6 py-3 font-label text-label-lg hover:bg-[#FAF7F2]/10 transition-colors duration-state-change whitespace-nowrap shrink-0"
+                className="rounded-full border border-[#F5F4EF]/30 text-[#F5F4EF] px-6 py-3 font-label text-label-lg hover:bg-[#F5F4EF]/10 transition-colors duration-state-change whitespace-nowrap shrink-0"
               >
                 Fund Deposit
               </button>

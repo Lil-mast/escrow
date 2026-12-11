@@ -1,0 +1,9 @@
+packages:
+  - backend
+
+allowBuilds:
+  # Vite needs esbuild's install script to link its platform binary.
+  esbuild: true
+  # Not used by the app. Denied explicitly so installs stay reproducible.
+  '@google/genai': false
+  protobufjs: false
