@@ -4,7 +4,6 @@ import {
   exportJWK,
   generateKeyPair,
   type JWK,
-  type KeyLike,
 } from 'jose';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createTokenVerifier, type TokenVerifier } from '../src/lib/neon-auth.ts';
@@ -12,7 +11,7 @@ import { createTokenVerifier, type TokenVerifier } from '../src/lib/neon-auth.ts
 const ISSUER = 'https://auth.test.example';
 const AUDIENCE = ISSUER;
 
-let privateKey: KeyLike;
+let privateKey: Awaited<ReturnType<typeof generateKeyPair>>['privateKey'];
 let verifier: TokenVerifier;
 
 beforeAll(async () => {
@@ -108,7 +107,6 @@ describe('Managed Better Auth token verification', () => {
       .setSubject('auth-user-123')
       .setIssuer(ISSUER)
       .setAudience(AUDIENCE)
-      .setIssuedAt()
       .setExpirationTime('5m')
       .sign(privateKey);
 

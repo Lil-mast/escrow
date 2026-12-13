@@ -15,11 +15,23 @@ import { EscrowsScreen } from './screens/EscrowsScreen';
 import { FundDepositScreen } from './screens/FundDepositScreen';
 import { LandingScreen } from './screens/LandingScreen';
 import { OverviewScreen } from './screens/OverviewScreen';
+import { ResetPasswordScreen } from './screens/ResetPasswordScreen';
 import { SignInScreen } from './screens/SignInScreen';
 
 function TrustVaultShell() {
-  const { activeScreen, isAuthenticated } = useTrustVault();
+  const { activeScreen, isAuthenticated, isRestoring } = useTrustVault();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // While the client is reconciling its session with the API, keep the shell
+  // mounted but neutral so no screen flashes before auth state is known.
+  if (isRestoring) {
+    return (
+      <>
+        <LandingScreen />
+        <Toast />
+      </>
+    );
+  }
 
   if (activeScreen === 'landing') {
     return (
@@ -30,10 +42,19 @@ function TrustVaultShell() {
     );
   }
 
-  if (!isAuthenticated || activeScreen === 'sign-in') {
+  if (activeScreen === 'sign-in' || !isAuthenticated) {
     return (
       <>
         <SignInScreen />
+        <Toast />
+      </>
+    );
+  }
+
+  if (activeScreen === 'reset-password') {
+    return (
+      <>
+        <ResetPasswordScreen onBackToSignIn={() => {}} />
         <Toast />
       </>
     );

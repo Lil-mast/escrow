@@ -38,8 +38,8 @@ export function FundDepositScreen() {
   };
 
   const handleLockFunds = () => {
-    if (!form.buyerName.trim() || !form.creatorId.trim()) {
-      showToast('Please enter both buyer name and creator ID.', 'warning');
+    if (!form.buyerName.trim() || !form.creatorEmail.trim()) {
+      showToast('Please enter both buyer name and creator email.', 'warning');
       return;
     }
     if (subtotal <= 0) {
@@ -134,16 +134,17 @@ export function FundDepositScreen() {
 
                 <label className="flex flex-col gap-1.5">
                   <span className="font-label text-label-md text-ink">
-                    Counterparty Creator ID
+                    Counterparty Creator Email
                   </span>
                   <input
-                    type="text"
-                    value={form.creatorId}
-                    onChange={(e) => setForm((p) => ({ ...p, creatorId: e.target.value }))}
+                    type="email"
+                    value={form.creatorEmail}
+                    onChange={(e) => setForm((p) => ({ ...p, creatorEmail: e.target.value }))}
+                    placeholder="creator@example.com"
                     className="w-full rounded-md bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink focus:bg-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                   <span className="font-body text-body-sm text-ink-2">
-                    The verified recipient
+                    The verified recipient who will receive the funds
                   </span>
                 </label>
 

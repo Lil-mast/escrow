@@ -18,6 +18,7 @@ export function AccountScreen({ onOpenMobileMenu }: AccountScreenProps) {
     updateUserProfile,
     addPayoutMethod,
     signOut,
+    showToast,
   } = useTrustVault();
 
   const [certificateOpen, setCertificateOpen] = useState(false);
@@ -42,20 +43,20 @@ export function AccountScreen({ onOpenMobileMenu }: AccountScreenProps) {
     [escrows]
   );
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateUserProfile({
+    await updateUserProfile({
       name: profileName.trim() || user.name,
       roleTitle: profileRole.trim() || user.roleTitle,
-      email: profileEmail.trim() || user.email,
     });
     setEditProfileOpen(false);
+    showToast('Profile settings updated', 'success');
   };
 
-  const handleAddMethod = (e: React.FormEvent) => {
+  const handleAddMethod = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newMethodName.trim()) return;
-    addPayoutMethod({
+    await addPayoutMethod({
       name: newMethodName.trim(),
       badgeLabel: 'Connected',
       badgeTone: 'soft',
@@ -423,9 +424,13 @@ export function AccountScreen({ onOpenMobileMenu }: AccountScreenProps) {
             <input
               type="email"
               value={profileEmail}
-              onChange={(e) => setProfileEmail(e.target.value)}
-              className="w-full rounded-md bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink focus:bg-surface focus:border-primary focus:outline-none"
+              readOnly
+              aria-label="Email address (managed by authentication provider)"
+              className="w-full rounded-md bg-surface border border-line px-3.5 py-2.5 text-body-md text-ink-2 focus:outline-none"
             />
+            <span className="font-body text-body-xs text-ink-2 mt-1">
+              Email is managed through your authentication provider. Use password reset to change credentials.
+            </span>
           </label>
           <div className="flex justify-end gap-gutter-sm pt-2">
             <button
